@@ -17,6 +17,7 @@ use FluxErp\Traits\Scout\Searchable;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -277,6 +278,14 @@ class KnowledgeArticle extends FluxModel implements HasMedia
             return true;
         }
 
+        // The author keeps edit rights on their own article, whatever the assignments say
+        if (
+            $user instanceof Model
+            && $this->getRawOriginal($this->getCreatedByColumn()) === $user->getMorphClass().':'.$user->getKey()
+        ) {
+            return true;
+        }
+
         $userId = $user->getAuthIdentifier();
         $userRoleIds = [];
         if (method_exists($user, 'roles')) {
@@ -299,7 +308,10 @@ class KnowledgeArticle extends FluxModel implements HasMedia
             ->pluck('roles.id')
             ->toArray();
 
-        $hasArticleAssignments = $this->roles()->count() > 0 || $this->users()->count() > 0;
+        // Read assignments mean nothing on a public article, so only edit rows take over from the categories
+        $hasArticleAssignments = $this->visibility_mode === 'public'
+            ? ! empty($articleEditRoles) || $this->users()->wherePivot('permission_level', 'edit')->exists()
+            : $this->roles()->count() > 0 || $this->users()->count() > 0;
 
         if ($hasArticleAssignments) {
             return ! empty($userRoleIds) && ! empty(array_intersect($userRoleIds, $articleEditRoles));

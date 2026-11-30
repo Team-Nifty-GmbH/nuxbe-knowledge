@@ -63,5 +63,7 @@
     "Package Settings": "Paket-Einstellungen",
     "Upload Scan": "Scan hochladen",
     "Uploading...": "Wird hochgeladen...",
-    "Scan upload failed.": "Scan-Upload fehlgeschlagen."
+    "Scan upload failed.": "Scan-Upload fehlgeschlagen.",
+    "Everyone can see this article. Assign Edit to let roles or users change it.": "Alle Benutzer können diesen Artikel sehen. Mit der Berechtigung Bearbeiten dürfen die zugewiesenen Rollen oder Benutzer ihn ändern.",
+    "You are not allowed to edit this article.": "Keine Berechtigung, diesen Artikel zu bearbeiten."
 }
