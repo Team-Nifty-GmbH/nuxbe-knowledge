@@ -97,7 +97,7 @@
             {
                 "name": "update-knowledge-article",
                 "title": "Update Knowledge Article Tool",
-                "description": "    Revise an existing knowledge base article. Pass only what changes; the previous\n    state is kept as a version. Refuses articles the acting user may not see and\n    articles that are locked.",
+                "description": "    Revise an existing knowledge base article. Pass only what changes; the previous\n    state is kept as a version. Refuses articles the acting user may not see or may\n    not edit, and articles that are locked.",
                 "inputSchema": {
                     "properties": {
                         "id": {
