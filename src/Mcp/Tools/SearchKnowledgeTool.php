@@ -7,6 +7,7 @@ use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
+use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeSearch;
 
 #[IsReadOnly]
@@ -20,8 +21,9 @@ class SearchKnowledgeTool extends Tool
         articles, the source they came from.
 
         Most of this wiki is condensed from closed tickets, and those articles are
-        drafts, so drafts are searched too unless published_only is set. Pass
-        source_type "ticket" to search only knowledge that came out of tickets.
+        drafts, so drafts are searched too unless published_only is set. Drafts are
+        only returned to users who may edit articles. Pass source_type "ticket" to
+        search only knowledge that came out of tickets.
 
         Use it to answer questions from existing company knowledge before guessing.
     MARKDOWN;
@@ -45,7 +47,8 @@ class SearchKnowledgeTool extends Tool
         $results = app(KnowledgeSearch::class)->search(
             term: $validated['query'],
             user: $user,
-            includeUnpublished: ! ($validated['published_only'] ?? false),
+            // Drafts only for whoever may edit articles, the same rule the wiki applies
+            includeUnpublished: ! ($validated['published_only'] ?? false) && UpdateKnowledgeArticle::canPerformAction(false),
             sourceType: $validated['source_type'] ?? null,
             limit: $validated['limit'] ?? 25,
         );

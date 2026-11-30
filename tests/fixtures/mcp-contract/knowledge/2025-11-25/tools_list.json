@@ -6,7 +6,7 @@
             {
                 "name": "search-knowledge",
                 "title": "Search Knowledge Tool",
-                "description": "    Search the company knowledge base (wiki) for articles the acting user may see.\n    Returns id, title, breadcrumb, a snippet, is_published and, for condensed\n    articles, the source they came from.\n\n    Most of this wiki is condensed from closed tickets, and those articles are\n    drafts, so drafts are searched too unless published_only is set. Pass\n    source_type \"ticket\" to search only knowledge that came out of tickets.\n\n    Use it to answer questions from existing company knowledge before guessing.",
+                "description": "    Search the company knowledge base (wiki) for articles the acting user may see.\n    Returns id, title, breadcrumb, a snippet, is_published and, for condensed\n    articles, the source they came from.\n\n    Most of this wiki is condensed from closed tickets, and those articles are\n    drafts, so drafts are searched too unless published_only is set. Drafts are\n    only returned to users who may edit articles. Pass source_type \"ticket\" to\n    search only knowledge that came out of tickets.\n\n    Use it to answer questions from existing company knowledge before guessing.",
                 "inputSchema": {
                     "properties": {
                         "query": {
@@ -38,7 +38,7 @@
             {
                 "name": "show-knowledge-article",
                 "title": "Show Knowledge Article Tool",
-                "description": "    Read the full markdown of a single knowledge base article by id. Only returns\n    articles the acting user may see. Drafts are readable, since condensed ticket\n    knowledge is unpublished by design; is_published says which one you got.",
+                "description": "    Read the full markdown of a single knowledge base article by id. Only returns\n    articles the acting user may see. Drafts are readable for users who may edit\n    articles, since condensed ticket knowledge is unpublished by design;\n    is_published says which one you got.",
                 "inputSchema": {
                     "properties": {
                         "id": {

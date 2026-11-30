@@ -3,6 +3,7 @@
 use FluxErp\Models\Language;
 use FluxErp\Models\Permission;
 use FluxErp\Models\Role;
+use FluxErp\Models\Ticket;
 use FluxErp\Models\User;
 use TeamNiftyGmbH\NuxbeKnowledge\Mcp\Servers\KnowledgeServer;
 use TeamNiftyGmbH\NuxbeKnowledge\Mcp\Tools\CreateKnowledgeArticleTool;
@@ -109,12 +110,17 @@ test('show refuses an article the user may not see', function (): void {
 });
 
 test('create writes a draft and escapes raw html in the markdown', function (): void {
+    $ticket = Ticket::factory()->create([
+        'authenticatable_type' => morph_alias(User::class),
+        'authenticatable_id' => User::factory()->create(['language_id' => $this->language->getKey()])->getKey(),
+    ]);
+
     KnowledgeServer::actingAs($this->user)
         ->tool(CreateKnowledgeArticleTool::class, [
             'title' => 'Neues Wissen',
             'content_markdown' => "# Titel\n\n<script>alert(1)</script>",
             'source_type' => 'ticket',
-            'source_id' => 815,
+            'source_id' => $ticket->getKey(),
         ])
         ->assertOk();
 
@@ -122,7 +128,7 @@ test('create writes a draft and escapes raw html in the markdown', function (): 
 
     expect($article->is_published)->toBeFalse()
         ->and($article->source_type)->toBe('ticket')
-        ->and($article->source_id)->toBe(815)
+        ->and($article->source_id)->toBe($ticket->getKey())
         ->and($article->content)->not->toContain('<script>');
 });
 
@@ -255,4 +261,25 @@ test('the mcp endpoint is registered even without flux-ai', function (): void {
         ->and(collect(app('router')->getRoutes()->getRoutes())
             ->contains(fn ($route): bool => $route->uri() === 'nuxbe-mcp/knowledge'))
         ->toBeTrue();
+});
+
+test('drafts stay hidden from users who may not edit articles', function (): void {
+    $draft = KnowledgeArticle::factory()->unpublished()->create(['title' => 'Entwurf Drucker']);
+    Permission::findOrCreate('action.knowledge_article.update');
+
+    KnowledgeServer::actingAs($this->user)
+        ->tool(ShowKnowledgeArticleTool::class, ['id' => $draft->getKey()])
+        ->assertHasErrors();
+
+    KnowledgeServer::actingAs($this->user)
+        ->tool(SearchKnowledgeTool::class, ['query' => 'Drucker'])
+        ->assertOk()
+        ->assertDontSee('Entwurf Drucker');
+
+    $this->user->givePermissionTo('action.knowledge_article.update');
+
+    KnowledgeServer::actingAs($this->user->fresh())
+        ->tool(ShowKnowledgeArticleTool::class, ['id' => $draft->getKey()])
+        ->assertOk()
+        ->assertSee('Entwurf Drucker');
 });

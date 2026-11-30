@@ -118,6 +118,25 @@ class KnowledgeArticle extends FluxModel implements HasMedia
         return $this->morphTo();
     }
 
+    /**
+     * Drafts are for whoever may edit articles, plus the author of each draft so a
+     * freshly written one can be read back.
+     */
+    public function scopeDraftsOnlyForEditors(Builder $query, ?Authenticatable $user, bool $mayEditArticles): Builder
+    {
+        if ($mayEditArticles) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $q) use ($user): void {
+            $q->where('is_published', true);
+
+            if ($user instanceof Model) {
+                $q->orWhere($this->getCreatedByColumn(), $user->getMorphClass().':'.$user->getKey());
+            }
+        });
+    }
+
     public function scopeVisibleToUser(Builder $query, ?Authenticatable $user): Builder
     {
         if (! $user) {
@@ -128,7 +147,8 @@ class KnowledgeArticle extends FluxModel implements HasMedia
             return $query;
         }
 
-        $userId = $user->getAuthIdentifier();
+        // Direct assignments point at users; any other authenticatable (an API token) with the same key matches none
+        $userId = $user instanceof User ? $user->getKey() : null;
         $userRoleIds = [];
         if (method_exists($user, 'roles')) {
             $userRoleIds = $user->roles->pluck('id')->toArray();
@@ -286,7 +306,8 @@ class KnowledgeArticle extends FluxModel implements HasMedia
             return true;
         }
 
-        $userId = $user->getAuthIdentifier();
+        // Direct assignments point at users; any other authenticatable (an API token) with the same key matches none
+        $userId = $user instanceof User ? $user->getKey() : null;
         $userRoleIds = [];
         if (method_exists($user, 'roles')) {
             $userRoleIds = $user->roles->pluck('id')->toArray();

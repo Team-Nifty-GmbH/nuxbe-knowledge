@@ -1,6 +1,7 @@
 <?php
 
 use FluxErp\Models\Language;
+use FluxErp\Models\Token;
 use FluxErp\Models\User;
 use Spatie\Permission\Models\Role;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgePackageSetting;
@@ -150,4 +151,27 @@ test('guest cannot see whitelist package via DB settings', function (): void {
     $this->manager->savePackageSetting('test-package', 'whitelist', [$this->roleA->getKey()]);
 
     expect($this->manager->isPackageVisibleToUser('test-package', null))->toBeFalse();
+});
+
+test('a token does not inherit the package access of the user with the same id', function (): void {
+    $user = createPkgUser($this);
+    $token = new Token(['name' => 'Gleiche ID']);
+    $token->forceFill(['id' => $user->getKey()])->save();
+    $this->manager->savePackageSetting('test-package', 'whitelist', [], [$user->getKey()]);
+
+    expect($this->manager->isPackageVisibleToUser('test-package', $token))->toBeFalse()
+        ->and($this->manager->isPackageVisibleToUser('test-package', $user))->toBeTrue();
+});
+
+test('a doc path can not leave the docs folder of its package', function (): void {
+    $outside = tempnam(sys_get_temp_dir(), 'knowledge').'.md';
+    file_put_contents($outside, 'result {{ 7 * 191 }}');
+
+    $base = realpath($this->manager->resolveLanguagePath('test-package'));
+    $traversal = str_repeat('../', substr_count($base, '/')).ltrim($outside, '/');
+
+    expect($this->manager->renderDoc('test-package', $traversal))->toBeNull()
+        ->and($this->manager->getDocPlainText('test-package', $traversal))->toBeNull();
+
+    @unlink($outside);
 });

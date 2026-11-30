@@ -18,8 +18,9 @@ class ShowKnowledgeArticleTool extends Tool
 
     protected string $description = <<<'MARKDOWN'
         Read the full markdown of a single knowledge base article by id. Only returns
-        articles the acting user may see. Drafts are readable, since condensed ticket
-        knowledge is unpublished by design; is_published says which one you got.
+        articles the acting user may see. Drafts are readable for users who may edit
+        articles, since condensed ticket knowledge is unpublished by design;
+        is_published says which one you got.
     MARKDOWN;
 
     public function handle(Request $request): Response

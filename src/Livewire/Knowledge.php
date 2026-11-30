@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
@@ -33,11 +34,13 @@ class Knowledge extends Component
 
     public MediaUploadForm $attachments;
 
+    #[Locked]
     public bool $canEdit = false;
 
     /** Lets an editor reveal unpublished drafts in the tree for review. */
     public bool $showDrafts = false;
 
+    #[Locked]
     public bool $canManageDrafts = false;
 
     public array $categories = [];
@@ -73,6 +76,7 @@ class Knowledge extends Component
 
     public array $versions = [];
 
+    #[Locked]
     public ?string $packageSettingsPackage = null;
 
     public array $packageRoles = [];
@@ -110,8 +114,8 @@ class Knowledge extends Component
 
     public function compareVersions(int $versionA, int $versionB): void
     {
-        $a = resolve_static(KnowledgeArticleVersion::class, 'query')->whereKey($versionA)->first();
-        $b = resolve_static(KnowledgeArticleVersion::class, 'query')->whereKey($versionB)->first();
+        $a = $this->versionOfSelectedArticle($versionA);
+        $b = $this->versionOfSelectedArticle($versionB);
 
         if ($a && $b) {
             $this->comparisonVersions = [
@@ -123,7 +127,7 @@ class Knowledge extends Component
 
     public function restoreVersion(int $versionId): void
     {
-        $version = resolve_static(KnowledgeArticleVersion::class, 'query')->whereKey($versionId)->first();
+        $version = $this->versionOfSelectedArticle($versionId);
 
         if (! $version) {
             return;
@@ -218,6 +222,8 @@ class Knowledge extends Component
 
     public function openPackageSettings(string $package): void
     {
+        $this->ensureSuperAdmin();
+
         $this->packageSettingsPackage = $package;
 
         $manager = app(KnowledgeManager::class);
@@ -236,6 +242,8 @@ class Knowledge extends Component
 
     public function savePackageSettings(): void
     {
+        $this->ensureSuperAdmin();
+
         if (! $this->packageSettingsPackage) {
             return;
         }
@@ -389,7 +397,7 @@ class Knowledge extends Component
         }
 
         try {
-            if (! $article->userCanEdit(Auth::user())) {
+            if ($article->is_locked || ! $article->userCanEdit(Auth::user())) {
                 throw new UnauthorizedException(403, __('You are not allowed to edit this article.'));
             }
 
@@ -435,7 +443,7 @@ class Knowledge extends Component
         }
 
         try {
-            if (! $article->userCanEdit(Auth::user())) {
+            if ($article->is_locked || ! $article->userCanEdit(Auth::user())) {
                 throw new UnauthorizedException(403, __('You are not allowed to edit this article.'));
             }
 
@@ -480,6 +488,12 @@ class Knowledge extends Component
             return;
         }
 
+        $this->attachments->stagedFiles = $this->trustedStagedAttachments();
+        // The form keeps these between files and takes them from the client as well
+        $this->attachments->media_type = null;
+        $this->attachments->disk = 'public';
+        $this->attachments->custom_properties = [];
+        $this->attachments->parent_id = null;
         $this->attachments->model_id = $this->articleForm->id;
         $this->attachments->model_type = morph_alias(KnowledgeArticle::class);
         $this->attachments->collection_name = 'attachments';
@@ -503,6 +517,7 @@ class Knowledge extends Component
         $user = Auth::user();
         $article = resolve_static(KnowledgeArticle::class, 'query')
             ->visibleToUser($user)
+            ->draftsOnlyForEditors($user, $this->canManageDrafts)
             ->with(['categories', 'roles', 'users'])
             ->whereKey($articleId)->first();
 
@@ -525,7 +540,7 @@ class Knowledge extends Component
         $this->attachments->reset();
         $this->attachments->fill($article->getMedia('attachments'));
         $this->editing = false;
-        $this->canEdit = $article->userCanEdit($user);
+        $this->canEdit = $this->canManageDrafts && ! $article->is_locked && $article->userCanEdit($user);
         $this->selectedPackageDoc = null;
         $this->dispatch('knowledge-content-loaded');
     }
@@ -568,6 +583,78 @@ class Knowledge extends Component
     public function updatedShowDrafts(): void
     {
         $this->loadCategories();
+    }
+
+    /**
+     * stagedFiles comes back from the client in full, ids and file paths included.
+     * Rebuild it from what the server can vouch for: existing entries may only be
+     * attachments of this article marked for removal, new entries only files that
+     * really sit in the Livewire upload folder.
+     */
+    protected function trustedStagedAttachments(): array
+    {
+        $ownIds = resolve_static(KnowledgeArticle::class, 'query')
+            ->whereKey($this->articleForm->id)
+            ->first()
+            ?->getMedia('attachments')
+            ->modelKeys() ?? [];
+
+        return collect($this->attachments->stagedFiles)
+            ->map(function (array $file) use ($ownIds): ?array {
+                $shouldDelete = (bool) ($file['shouldDelete'] ?? false);
+
+                if ($file['id'] ?? null) {
+                    $id = filter_var($file['id'], FILTER_VALIDATE_INT);
+
+                    return $shouldDelete && in_array($id, $ownIds, true)
+                        ? ['id' => $id, 'shouldDelete' => true]
+                        : null;
+                }
+
+                $temporaryName = (string) ($file['temporary_filename'] ?? '');
+
+                if ($shouldDelete || $temporaryName === '' || basename($temporaryName) !== $temporaryName) {
+                    return null;
+                }
+
+                $upload = TemporaryUploadedFile::createFromLivewire($temporaryName);
+
+                if (! $upload->exists()) {
+                    return null;
+                }
+
+                return [
+                    'id' => null,
+                    'name' => pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME),
+                    'file_name' => $upload->getClientOriginalName(),
+                    'media' => $upload->getRealPath(),
+                    'shouldDelete' => false,
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    protected function ensureSuperAdmin(): void
+    {
+        abort_unless(Auth::user()?->hasRole('Super Admin'), 403);
+    }
+
+    /**
+     * articleForm.id is locked and only set for an article the user may see, so
+     * binding the version to it keeps versions of hidden articles out of reach.
+     */
+    protected function versionOfSelectedArticle(int $versionId): ?KnowledgeArticleVersion
+    {
+        if (! $this->articleForm->id) {
+            return null;
+        }
+
+        return resolve_static(KnowledgeArticleVersion::class, 'query')
+            ->where('knowledge_article_id', $this->articleForm->id)
+            ->whereKey($versionId)
+            ->first();
     }
 
     protected function findFileInTree(array $tree, string $prefix): ?array
