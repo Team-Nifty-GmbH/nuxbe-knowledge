@@ -12,7 +12,8 @@
     "autoload-dev": {
         "psr-4": {
             "TeamNiftyGmbH\\NuxbeKnowledge\\Tests\\": "tests/",
-            "TeamNiftyGmbH\\NuxbeKnowledge\\Database\\Factories\\": "database/factories/"
+            "TeamNiftyGmbH\\NuxbeKnowledge\\Database\\Factories\\": "database/factories/",
+            "Workbench\\Database\\Seeders\\": "workbench/database/seeders/"
         }
     },
     "authors": [

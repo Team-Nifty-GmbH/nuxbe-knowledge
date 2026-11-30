@@ -281,3 +281,11 @@ test('searchDocs returns empty for invisible packages', function (): void {
 
     expect($manager->searchDocs('content here', null))->toBeEmpty();
 });
+
+test('the package registers its own user guide in german and english', function (): void {
+    $paths = app(KnowledgeManager::class)->getRegisteredPackages()['nuxbe-knowledge']['paths'] ?? [];
+
+    expect($paths)->toHaveKeys(['de', 'en'])
+        ->and($paths['de'].'/0-index.md')->toBeFile()
+        ->and($paths['en'].'/0-index.md')->toBeFile();
+});

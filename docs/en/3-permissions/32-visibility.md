@@ -1,0 +1,30 @@
+# Visibility and permissions
+
+In the article form, the **Visibility** box sets who sees the article and who may edit it. Super Admins always see and edit all articles.
+
+## Visibility mode
+
+- **Public**: all users see the article. This is the default.
+- **Whitelist**: only the listed roles and users see the article.
+- **Blacklist**: all users see the article except the listed roles and users.
+
+Below the box a sentence describes the selected mode once more.
+
+## Adding roles and users
+
+1. Open the article and click **Edit**.
+2. Under **Visibility Mode** pick **Whitelist** or **Blacklist**. **Role Assignments** and **User Assignments** appear below.
+3. Click **Add Role** and pick the role. Add users the same way with **Add User**.
+4. Next to it, pick the **Permission**:
+   - **Read**: sees the article.
+   - **Edit**: sees the article and gets the **Edit**, **Upload Scan** and **Delete** buttons and **Restore** in the version history.
+5. The trash icon on the right removes a row again.
+6. Click **Save**.
+
+![Visibility box with Whitelist, role Verwaltung and permission Edit](../screenshots/23-visibility.jpg)
+
+> **Note:** Apart from Super Admins, only these assignments with the **Edit** permission decide who may edit an article. A public article without assignments can only be changed by Super Admins, not even by its author.
+
+> **Note:** A whitelist without any roles or users restricts nothing, the article is then visible to everyone.
+
+The example article "Requesting leave" is set to **Whitelist** with the role **Verwaltung** (office) and the **Edit** permission: only the office sees it and may maintain it.

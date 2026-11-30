@@ -133,15 +133,19 @@ class NuxbeKnowledgeServiceProvider extends ServiceProvider
 
     protected function registerDocs(): void
     {
-        app(KnowledgeManager::class)
-            ->registerDocs(
-                package: 'nuxbe-knowledge',
-                path: [
-                    'de' => __DIR__.'/../docs/guide/de',
-                    'en' => __DIR__.'/../docs/guide/en',
-                ],
-                label: 'Nuxbe Knowledge',
-            );
+        if (! $this->app->bound(KnowledgeManager::class)) {
+            return;
+        }
+
+        app(KnowledgeManager::class)->registerDocs(
+            package: 'nuxbe-knowledge',
+            path: [
+                'de' => __DIR__.'/../docs/de',
+                'en' => __DIR__.'/../docs/en',
+            ],
+            label: 'Nuxbe Knowledge',
+            icon: 'book-open',
+        );
     }
 
     protected function registerEditorButtons(): void

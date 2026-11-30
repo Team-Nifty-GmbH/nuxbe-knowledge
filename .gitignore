@@ -3,3 +3,4 @@
 /dist/
 .phpunit.result.cache
 composer.lock
+/workbench/.env
