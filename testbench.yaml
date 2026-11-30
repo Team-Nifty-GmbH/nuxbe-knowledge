@@ -1,2 +1,17 @@
+providers:
+  - TeamNiftyGmbH\NuxbeKnowledge\NuxbeKnowledgeServiceProvider
+
 env:
   - QUEUE_CONNECTION=sync
+
+workbench:
+  welcome: false
+  start: /knowledge
+  install: true
+  discovers:
+    web: false
+    api: false
+    commands: false
+
+migrations:
+  - vendor/team-nifty-gmbh/flux-erp/database/migrations

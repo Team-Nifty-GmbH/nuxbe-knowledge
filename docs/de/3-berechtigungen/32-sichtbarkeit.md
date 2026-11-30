@@ -1,0 +1,30 @@
+# Sichtbarkeit und Rechte
+
+Im Formular eines Artikels legen Sie im Kasten **Sichtbarkeit** fest, wer den Artikel sieht und wer ihn bearbeiten darf. Super Admins sehen und bearbeiten immer alle Artikel.
+
+## Sichtbarkeitsmodus
+
+- **Öffentlich**: alle Benutzer sehen den Artikel. Das ist die Voreinstellung.
+- **Whitelist**: nur die eingetragenen Rollen und Benutzer sehen den Artikel.
+- **Blacklist**: alle Benutzer sehen den Artikel, außer den eingetragenen Rollen und Benutzern.
+
+Unter dem Kasten steht jeweils ein Satz, der den gewählten Modus noch einmal beschreibt.
+
+## Rollen und Benutzer eintragen
+
+1. Öffnen Sie den Artikel und klicken Sie auf **Bearbeiten**.
+2. Wählen Sie unter **Sichtbarkeitsmodus** den Eintrag **Whitelist** oder **Blacklist**. Darunter erscheinen **Rollenzuweisungen** und **Benutzerzuweisungen**.
+3. Klicken Sie auf **Rolle hinzufügen** und wählen Sie die Rolle. Benutzer tragen Sie genauso über **Benutzer hinzufügen** ein.
+4. Wählen Sie rechts daneben die **Berechtigung**:
+   - **Lesen**: sieht den Artikel.
+   - **Bearbeiten**: sieht den Artikel und bekommt die Schaltflächen **Bearbeiten**, **Scan hochladen**, **Löschen** und **Wiederherstellen** in der Versionshistorie.
+5. Mit dem Papierkorb rechts entfernen Sie eine Zeile wieder.
+6. Klicken Sie auf **Speichern**.
+
+![Kasten Sichtbarkeit mit Whitelist, Rolle Verwaltung und Berechtigung Bearbeiten](../screenshots/23-sichtbarkeit.jpg)
+
+> **Hinweis:** Wer einen Artikel außer den Super Admins bearbeiten darf, ergibt sich nur aus diesen Zuweisungen mit der Berechtigung **Bearbeiten**. Ein öffentlicher Artikel ohne Zuweisungen lässt sich nur von Super Admins ändern, auch vom Verfasser nicht.
+
+> **Hinweis:** Eine Whitelist ohne eingetragene Rollen und Benutzer schränkt nichts ein, der Artikel ist dann für alle sichtbar.
+
+Der Beispielartikel „Urlaubsantrag stellen“ steht auf **Whitelist** mit der Rolle **Verwaltung** und der Berechtigung **Bearbeiten**: Nur die Verwaltung sieht ihn und darf ihn pflegen.
