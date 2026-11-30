@@ -140,6 +140,29 @@ test('super admin can always edit', function (): void {
     expect($article->userCanEdit($admin))->toBeTrue();
 });
 
+test('the author can edit their own public article', function (): void {
+    $author = createUser($this);
+    $this->actingAs($author);
+    $article = KnowledgeArticle::factory()->create([
+        'visibility_mode' => 'public',
+    ]);
+
+    expect($article->userCanEdit($author))->toBeTrue()
+        ->and($article->userCanEdit(createUser($this)))->toBeFalse();
+});
+
+test('an edit assignment lets a user edit a public article', function (): void {
+    $article = KnowledgeArticle::factory()->create(['visibility_mode' => 'public']);
+    $article->roles()->attach($this->roleA->getKey(), ['permission_level' => 'edit']);
+
+    $editor = createUser($this);
+    $editor->assignRole($this->roleA);
+
+    expect($article->userCanEdit($editor))->toBeTrue()
+        ->and(KnowledgeArticle::query()->visibleToUser(createUser($this))->whereKey($article->getKey())->exists())
+        ->toBeTrue();
+});
+
 test('guest cannot edit', function (): void {
     $article = KnowledgeArticle::factory()->create();
 

@@ -5,12 +5,15 @@ namespace TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle;
 use FluxErp\Actions\FluxAction;
 use Illuminate\Support\Arr;
 use League\HTMLToMarkdown\HtmlConverter;
+use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\Concerns\ChecksArticleEditPermission;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticleVersion;
 use TeamNiftyGmbH\NuxbeKnowledge\Rulesets\KnowledgeArticle\UpdateKnowledgeArticleRuleset;
 
 class UpdateKnowledgeArticle extends FluxAction
 {
+    use ChecksArticleEditPermission;
+
     public static function models(): array
     {
         return [KnowledgeArticle::class];

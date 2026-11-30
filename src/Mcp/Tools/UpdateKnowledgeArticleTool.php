@@ -3,6 +3,7 @@
 namespace TeamNiftyGmbH\NuxbeKnowledge\Mcp\Tools;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Validation\UnauthorizedException as ArticleUnauthorizedException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
@@ -18,8 +19,8 @@ class UpdateKnowledgeArticleTool extends Tool
 
     protected string $description = <<<'MARKDOWN'
         Revise an existing knowledge base article. Pass only what changes; the previous
-        state is kept as a version. Refuses articles the acting user may not see and
-        articles that are locked.
+        state is kept as a version. Refuses articles the acting user may not see or may
+        not edit, and articles that are locked.
     MARKDOWN;
 
     public function handle(Request $request): Response
@@ -74,6 +75,8 @@ class UpdateKnowledgeArticleTool extends Tool
                 ->execute();
         } catch (UnauthorizedException) {
             return Response::error(__('You are not allowed to change knowledge articles.'));
+        } catch (ArticleUnauthorizedException $e) {
+            return Response::error($e->getMessage());
         }
 
         return Response::json([

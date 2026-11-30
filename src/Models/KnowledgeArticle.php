@@ -17,6 +17,7 @@ use FluxErp\Traits\Scout\Searchable;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -274,6 +275,14 @@ class KnowledgeArticle extends FluxModel implements HasMedia
         }
 
         if (method_exists($user, 'hasRole') && $user->hasRole('Super Admin')) {
+            return true;
+        }
+
+        // The author keeps edit rights on their own article, whatever the assignments say
+        if (
+            $user instanceof Model
+            && $this->getRawOriginal($this->getCreatedByColumn()) === $user->getMorphClass().':'.$user->getKey()
+        ) {
             return true;
         }
 

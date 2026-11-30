@@ -144,7 +144,10 @@ test('create is refused without the action permission', function (): void {
 });
 
 test('update revises an article and keeps a version', function (): void {
-    $article = KnowledgeArticle::factory()->create(['title' => 'Alt']);
+    $this->actingAs($this->user);
+    $article = KnowledgeArticle::factory()->create([
+        'title' => 'Alt',
+    ]);
 
     KnowledgeServer::actingAs($this->user)
         ->tool(UpdateKnowledgeArticleTool::class, [
@@ -174,8 +177,58 @@ test('update is refused without the action permission', function (): void {
     expect($article->fresh()->title)->toBe('Alt');
 });
 
+test('update refuses a public article the user may see but not edit', function (): void {
+    $author = otherUser();
+    $this->actingAs($author);
+    $article = KnowledgeArticle::factory()->create([
+        'title' => 'Fremd',
+    ]);
+
+    KnowledgeServer::actingAs($this->user)
+        ->tool(UpdateKnowledgeArticleTool::class, [
+            'id' => $article->getKey(),
+            'title' => 'Überschrieben',
+        ])
+        ->assertHasErrors();
+
+    expect($article->fresh()->title)->toBe('Fremd')
+        ->and($article->versions()->count())->toBe(0);
+});
+
+test('update refuses an article the user may only read', function (): void {
+    $article = KnowledgeArticle::factory()->whitelist()->create(['title' => 'Nur lesen']);
+    $article->users()->attach($this->user->getKey(), ['permission_level' => 'read']);
+
+    KnowledgeServer::actingAs($this->user)
+        ->tool(UpdateKnowledgeArticleTool::class, [
+            'id' => $article->getKey(),
+            'title' => 'Überschrieben',
+        ])
+        ->assertHasErrors();
+
+    expect($article->fresh()->title)->toBe('Nur lesen');
+});
+
+test('update accepts an article the user has an edit assignment on', function (): void {
+    $article = KnowledgeArticle::factory()->whitelist()->create(['title' => 'Bearbeitbar']);
+    $article->users()->attach($this->user->getKey(), ['permission_level' => 'edit']);
+
+    KnowledgeServer::actingAs($this->user)
+        ->tool(UpdateKnowledgeArticleTool::class, [
+            'id' => $article->getKey(),
+            'title' => 'Bearbeitet',
+        ])
+        ->assertOk();
+
+    expect($article->fresh()->title)->toBe('Bearbeitet');
+});
+
 test('update refuses a locked article', function (): void {
-    $article = KnowledgeArticle::factory()->create(['is_locked' => true, 'title' => 'Gesperrt']);
+    $this->actingAs($this->user);
+    $article = KnowledgeArticle::factory()->create([
+        'is_locked' => true,
+        'title' => 'Gesperrt',
+    ]);
 
     KnowledgeServer::actingAs($this->user)
         ->tool(UpdateKnowledgeArticleTool::class, [

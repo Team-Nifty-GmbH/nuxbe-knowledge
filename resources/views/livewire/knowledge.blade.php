@@ -167,11 +167,7 @@
                         select="label:label|value:value"
                     />
 
-                    <div
-                        x-show="$wire.articleForm.visibility_mode !== 'public'"
-                        x-cloak
-                        class="space-y-2"
-                    >
+                    <div class="space-y-2">
                         <div class="flex items-center justify-between">
                             <label class="text-sm font-medium dark:text-gray-300">{{ __('Role Assignments') }}</label>
                             <x-button :text="__('Add Role')" icon="plus" color="primary" flat xs wire:click="addRole" />
@@ -234,7 +230,9 @@
                             </div>
                         @endforeach
 
-                        @if ($articleForm->visibility_mode === 'whitelist')
+                        @if ($articleForm->visibility_mode === 'public')
+                            <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('Everyone can see this article. Assign Edit to let roles or users change it.') }}</p>
+                        @elseif ($articleForm->visibility_mode === 'whitelist')
                             <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('Only users with the assigned roles or directly assigned users can see this article.') }}</p>
                         @else
                             <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('All users except those with the assigned roles or directly assigned users can see this article.') }}</p>
