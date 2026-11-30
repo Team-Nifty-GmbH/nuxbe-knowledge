@@ -1,6 +1,7 @@
 <?php
 
 use FluxErp\Models\Language;
+use FluxErp\Models\Token;
 use FluxErp\Models\User;
 use Spatie\Permission\Models\Role;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\CreateKnowledgeArticle;
@@ -137,4 +138,18 @@ test('super admin sees whitelist articles with user assignments', function (): v
     $visible = KnowledgeArticle::query()->visibleToUser($admin)->get();
 
     expect($visible)->toHaveCount(1);
+});
+
+test('a token does not inherit the assignments of the user with the same id', function (): void {
+    $user = createTestUser($this);
+    $token = new Token(['name' => 'Gleiche ID']);
+    $token->forceFill(['id' => $user->getKey()])->save();
+
+    $article = KnowledgeArticle::factory()->whitelist()->create();
+    $article->users()->attach($user->getKey(), ['permission_level' => 'edit']);
+
+    expect(KnowledgeArticle::query()->visibleToUser($token)->exists())->toBeFalse()
+        ->and($article->userCanEdit($token))->toBeFalse()
+        ->and(KnowledgeArticle::query()->visibleToUser($user)->exists())->toBeTrue()
+        ->and($article->userCanEdit($user))->toBeTrue();
 });

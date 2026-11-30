@@ -6,6 +6,8 @@ use FluxErp\Models\Category;
 use FluxErp\Models\Role;
 use FluxErp\Models\User;
 use FluxErp\Rules\ModelExists;
+use FluxErp\Rules\MorphClassExists;
+use FluxErp\Rules\MorphExists;
 use FluxErp\Rulesets\FluxRuleset;
 use Illuminate\Validation\Rule;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
@@ -50,11 +52,13 @@ class UpdateKnowledgeArticleRuleset extends FluxRuleset
                 'required_with:source_id',
                 'string',
                 'max:255',
+                app(MorphClassExists::class),
             ],
             'source_id' => [
                 'nullable',
                 'required_with:source_type',
                 'integer',
+                app(MorphExists::class, ['modelAttribute' => 'source_type']),
             ],
             'change_summary' => [
                 'nullable',

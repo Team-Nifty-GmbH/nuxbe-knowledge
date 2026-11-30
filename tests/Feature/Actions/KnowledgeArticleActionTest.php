@@ -1,5 +1,9 @@
 <?php
 
+use FluxErp\Models\Language;
+use FluxErp\Models\Ticket;
+use FluxErp\Models\User;
+use Illuminate\Validation\ValidationException;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\CreateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\DeleteKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
@@ -75,4 +79,65 @@ test('can delete knowledge article', function (): void {
     expect($result)->toBeTrue()
         ->and(KnowledgeArticle::query()->whereKey($article->getKey())->first())->toBeNull()
         ->and(KnowledgeArticle::withTrashed()->whereKey($article->getKey())->first())->not->toBeNull();
+});
+
+test('a locked article can not be updated', function (): void {
+    $article = KnowledgeArticle::factory()->create(['title' => 'Gesperrt', 'is_locked' => true]);
+
+    expect(fn () => UpdateKnowledgeArticle::make([
+        'id' => $article->getKey(),
+        'title' => 'Geändert',
+    ])->validate()->execute())->toThrow(ValidationException::class, 'locked');
+
+    expect($article->fresh()->title)->toBe('Gesperrt');
+});
+
+test('a locked article can not be deleted', function (): void {
+    $article = KnowledgeArticle::factory()->create(['is_locked' => true]);
+
+    expect(fn () => DeleteKnowledgeArticle::make(['id' => $article->getKey()])->validate()->execute())
+        ->toThrow(ValidationException::class, 'locked');
+
+    expect(KnowledgeArticle::query()->whereKey($article->getKey())->exists())->toBeTrue();
+});
+
+test('the source of an article has to exist', function (): void {
+    expect(fn () => CreateKnowledgeArticle::make([
+        'title' => 'Ohne Quelle',
+        'source_type' => 'ticket',
+        'source_id' => 999999,
+    ])->validate()->execute())->toThrow(ValidationException::class);
+
+    expect(fn () => CreateKnowledgeArticle::make([
+        'title' => 'Ohne Quelle',
+        'source_type' => 'kein_modell',
+        'source_id' => 1,
+    ])->validate()->execute())->toThrow(ValidationException::class);
+
+    $author = User::factory()->create(['language_id' => Language::factory()->create()->getKey()]);
+    $ticket = Ticket::factory()->create([
+        'authenticatable_type' => morph_alias(User::class),
+        'authenticatable_id' => $author->getKey(),
+    ]);
+
+    $article = CreateKnowledgeArticle::make([
+        'title' => 'Mit Quelle',
+        'source_type' => 'ticket',
+        'source_id' => $ticket->getKey(),
+    ])->validate()->execute();
+
+    expect(KnowledgeArticle::query()->where('title', 'Ohne Quelle')->exists())->toBeFalse()
+        ->and($article->source_id)->toBe($ticket->getKey());
+});
+
+test('the source set on update has to exist', function (): void {
+    $article = KnowledgeArticle::factory()->create();
+
+    expect(fn () => UpdateKnowledgeArticle::make([
+        'id' => $article->getKey(),
+        'source_type' => 'ticket',
+        'source_id' => 999999,
+    ])->validate()->execute())->toThrow(ValidationException::class);
+
+    expect($article->fresh()->source_id)->toBeNull();
 });

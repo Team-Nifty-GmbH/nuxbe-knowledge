@@ -4,19 +4,20 @@ namespace TeamNiftyGmbH\NuxbeKnowledge\Mcp\Concerns;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use League\CommonMark\CommonMarkConverter;
+use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 
 trait ResolvesKnowledgeArticles
 {
     /**
      * The article behind an id, or null when the acting user may not see it. Drafts
-     * are included: an agent that writes into the wiki has to be able to read back
-     * what it wrote, and condensed knowledge is unpublished by design.
+     * only for whoever may edit articles and the author, the same rule the wiki applies.
      */
     protected function visibleArticle(int $id, Authenticatable $user): ?KnowledgeArticle
     {
         return resolve_static(KnowledgeArticle::class, 'query')
             ->visibleToUser($user)
+            ->draftsOnlyForEditors($user, UpdateKnowledgeArticle::canPerformAction(false))
             ->whereKey($id)
             ->first();
     }

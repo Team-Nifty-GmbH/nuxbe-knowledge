@@ -23,7 +23,8 @@ class KnowledgeServer extends Server
 
         Most of this wiki is condensed from closed tickets and orders. Those articles
         are written as drafts, so searching published articles only will find close to
-        nothing -- search covers drafts by default and reports is_published per hit.
+        nothing -- search covers drafts by default for users who may edit articles and
+        reports is_published per hit.
 
         A condensed article carries source_type and source_id pointing at what it was
         condensed from. Pass source_type "ticket" to search only ticket knowledge, which

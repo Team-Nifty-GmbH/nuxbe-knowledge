@@ -3,6 +3,7 @@
 namespace TeamNiftyGmbH\NuxbeKnowledge\Support;
 
 use FluxErp\Models\Language;
+use FluxErp\Models\User;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Cache;
@@ -74,9 +75,9 @@ class KnowledgeManager
             return null;
         }
 
-        $fullPath = $path.'/'.ltrim($relativePath, '/');
+        $fullPath = $this->docFullPath($path, $relativePath);
 
-        if (! file_exists($fullPath) || ! str_ends_with($fullPath, '.md')) {
+        if (! $fullPath) {
             return null;
         }
 
@@ -167,9 +168,9 @@ class KnowledgeManager
             return null;
         }
 
-        $fullPath = $path.'/'.ltrim($relativePath, '/');
+        $fullPath = $this->docFullPath($path, $relativePath);
 
-        if (! file_exists($fullPath) || ! str_ends_with($fullPath, '.md')) {
+        if (! $fullPath) {
             return null;
         }
 
@@ -185,6 +186,23 @@ class KnowledgeManager
 
             return strip_tags($converter->convert($markdown)->getContent());
         });
+    }
+
+    /**
+     * The markdown file behind a relative path, or null when it does not exist or
+     * lies outside the docs folder. The file goes through Blade, so a path that
+     * climbs out of the folder must never resolve.
+     */
+    protected function docFullPath(string $basePath, string $relativePath): ?string
+    {
+        $base = realpath($basePath);
+        $fullPath = realpath($basePath.'/'.ltrim($relativePath, '/'));
+
+        if (! $base || ! $fullPath || ! str_starts_with($fullPath, $base.DIRECTORY_SEPARATOR) || ! str_ends_with($fullPath, '.md')) {
+            return null;
+        }
+
+        return $fullPath;
     }
 
     /**
@@ -314,7 +332,8 @@ class KnowledgeManager
                 return true;
             }
 
-            $userId = $user->getAuthIdentifier();
+            // Direct assignments point at users; any other authenticatable (an API token) with the same key matches none
+            $userId = $user instanceof User ? $user->getKey() : null;
             $userRoleIds = [];
             if (method_exists($user, 'roles')) {
                 $userRoleIds = $user->roles->pluck('id')->toArray();
