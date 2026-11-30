@@ -189,7 +189,7 @@ test('update refuses a public article the user may see but not edit', function (
             'id' => $article->getKey(),
             'title' => 'Überschrieben',
         ])
-        ->assertHasErrors();
+        ->assertHasErrors([__('You are not allowed to edit this article.')]);
 
     expect($article->fresh()->title)->toBe('Fremd')
         ->and($article->versions()->count())->toBe(0);
@@ -204,7 +204,7 @@ test('update refuses an article the user may only read', function (): void {
             'id' => $article->getKey(),
             'title' => 'Überschrieben',
         ])
-        ->assertHasErrors();
+        ->assertHasErrors([__('You are not allowed to edit this article.')]);
 
     expect($article->fresh()->title)->toBe('Nur lesen');
 });

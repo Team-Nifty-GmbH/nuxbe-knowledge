@@ -1,11 +1,15 @@
 <?php
 
+use FluxErp\Models\Category;
 use FluxErp\Models\Language;
 use FluxErp\Models\User;
+use Spatie\Permission\Exceptions\UnauthorizedException;
 use Spatie\Permission\Models\Role;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\CreateKnowledgeArticle;
+use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\DeleteKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
+use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeCategoryRole;
 
 beforeEach(function (): void {
     $this->language = Language::factory()->create();
@@ -161,6 +165,54 @@ test('an edit assignment lets a user edit a public article', function (): void {
     expect($article->userCanEdit($editor))->toBeTrue()
         ->and(KnowledgeArticle::query()->visibleToUser(createUser($this))->whereKey($article->getKey())->exists())
         ->toBeTrue();
+});
+
+test('a read row on a public article does not switch off the category edit right', function (): void {
+    $category = Category::query()->create(['name' => 'Support', 'model_type' => 'knowledge_article']);
+    KnowledgeCategoryRole::query()->create([
+        'category_id' => $category->getKey(),
+        'role_id' => $this->roleA->getKey(),
+        'permission_level' => 'edit',
+    ]);
+
+    $article = KnowledgeArticle::factory()->create(['visibility_mode' => 'public']);
+    $article->categories()->attach($category->getKey());
+    $article->roles()->attach($this->roleB->getKey(), ['permission_level' => 'read']);
+
+    $editor = createUser($this);
+    $editor->assignRole($this->roleA);
+
+    expect($article->userCanEdit($editor))->toBeTrue()
+        ->and($article->userCanEdit(createUser($this)))->toBeFalse();
+});
+
+test('the update action refuses an article the user may not edit', function (): void {
+    $article = KnowledgeArticle::factory()->create(['title' => 'Fremd']);
+    $this->actingAs(createUser($this));
+
+    expect(fn () => UpdateKnowledgeArticle::make(['id' => $article->getKey(), 'title' => 'Neu'])->checkPermission())
+        ->toThrow(UnauthorizedException::class, __('You are not allowed to edit this article.'));
+});
+
+test('the delete action refuses an article the user may not see, even as its author', function (): void {
+    $author = createUser($this);
+    $this->actingAs($author);
+    $article = KnowledgeArticle::factory()->whitelist()->create();
+    $article->users()->attach(createUser($this)->getKey(), ['permission_level' => 'read']);
+
+    expect(fn () => DeleteKnowledgeArticle::make(['id' => $article->getKey()])->checkPermission())
+        ->toThrow(UnauthorizedException::class)
+        ->and(KnowledgeArticle::query()->whereKey($article->getKey())->exists())->toBeTrue();
+});
+
+test('the author may delete their own article', function (): void {
+    $author = createUser($this);
+    $this->actingAs($author);
+    $article = KnowledgeArticle::factory()->create();
+
+    DeleteKnowledgeArticle::make(['id' => $article->getKey()])->checkPermission()->validate()->execute();
+
+    expect(KnowledgeArticle::query()->whereKey($article->getKey())->exists())->toBeFalse();
 });
 
 test('guest cannot edit', function (): void {

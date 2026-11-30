@@ -308,7 +308,10 @@ class KnowledgeArticle extends FluxModel implements HasMedia
             ->pluck('roles.id')
             ->toArray();
 
-        $hasArticleAssignments = $this->roles()->count() > 0 || $this->users()->count() > 0;
+        // Read assignments mean nothing on a public article, so only edit rows take over from the categories
+        $hasArticleAssignments = $this->visibility_mode === 'public'
+            ? ! empty($articleEditRoles) || $this->users()->wherePivot('permission_level', 'edit')->exists()
+            : $this->roles()->count() > 0 || $this->users()->count() > 0;
 
         if ($hasArticleAssignments) {
             return ! empty($userRoleIds) && ! empty(array_intersect($userRoleIds, $articleEditRoles));

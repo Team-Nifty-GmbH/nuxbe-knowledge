@@ -2,7 +2,7 @@
 
 namespace TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\Concerns;
 
-use Illuminate\Validation\UnauthorizedException;
+use Spatie\Permission\Exceptions\UnauthorizedException;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 
 /**
@@ -21,11 +21,13 @@ trait ChecksArticleEditPermission
         }
 
         $article = resolve_static(KnowledgeArticle::class, 'query')
+            ->visibleToUser(auth()->user())
             ->whereKey($this->getData('id'))
             ->first();
 
-        if ($article && ! $article->userCanEdit(auth()->user())) {
-            throw new UnauthorizedException(__('You are not allowed to edit this article.'));
+        // An article the user may not see counts as one they may not edit
+        if (! $article?->userCanEdit(auth()->user())) {
+            throw new UnauthorizedException(403, __('You are not allowed to edit this article.'));
         }
 
         return $this;

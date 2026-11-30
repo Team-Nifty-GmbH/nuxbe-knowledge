@@ -3,7 +3,6 @@
 namespace TeamNiftyGmbH\NuxbeKnowledge\Mcp\Tools;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
-use Illuminate\Validation\UnauthorizedException as ArticleUnauthorizedException;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
@@ -73,9 +72,7 @@ class UpdateKnowledgeArticleTool extends Tool
                 ->checkPermission()
                 ->validate()
                 ->execute();
-        } catch (UnauthorizedException) {
-            return Response::error(__('You are not allowed to change knowledge articles.'));
-        } catch (ArticleUnauthorizedException $e) {
+        } catch (UnauthorizedException $e) {
             return Response::error($e->getMessage());
         }
 

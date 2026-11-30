@@ -12,12 +12,12 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Validation\UnauthorizedException;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Spatie\Permission\Exceptions\UnauthorizedException;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\DeleteKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Livewire\Forms\KnowledgeArticleForm;
@@ -390,7 +390,7 @@ class Knowledge extends Component
 
         try {
             if (! $article->userCanEdit(Auth::user())) {
-                throw new UnauthorizedException(__('You are not allowed to edit this article.'));
+                throw new UnauthorizedException(403, __('You are not allowed to edit this article.'));
             }
 
             $media = UploadMedia::make([
@@ -436,7 +436,7 @@ class Knowledge extends Component
 
         try {
             if (! $article->userCanEdit(Auth::user())) {
-                throw new UnauthorizedException(__('You are not allowed to edit this article.'));
+                throw new UnauthorizedException(403, __('You are not allowed to edit this article.'));
             }
 
             UploadMedia::make([
