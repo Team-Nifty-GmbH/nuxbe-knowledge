@@ -1,14 +1,40 @@
 <?php
 
 use FluxErp\Http\Middleware\TrackVisits;
+use FluxErp\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Livewire\Knowledge;
+use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeManager;
 use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeSearch;
+
+// Files of an article live on a private disk. Whoever may read the article may read its
+// files, so this route checks the article and needs no route permission of its own.
+Route::middleware(['web', 'auth:web'])->group(function (): void {
+    Route::get('/knowledge/media/{media}/{filename}', function (Media $media): StreamedResponse {
+        $user = Auth::user();
+
+        abort_unless(
+            $media->model_type === morph_alias(KnowledgeArticle::class)
+            && resolve_static(KnowledgeArticle::class, 'query')
+                ->visibleToUser($user)
+                ->draftsOnlyForEditors($user, UpdateKnowledgeArticle::canPerformAction(false))
+                ->whereKey($media->model_id)
+                ->exists()
+            && Storage::disk($media->disk)->exists($media->getPathRelativeToRoot()),
+            404
+        );
+
+        return $media->toInlineResponse(request());
+    })->name('knowledge.media');
+});
 
 Route::middleware(['web', 'auth:web', 'permission'])->group(function (): void {
     Route::middleware(TrackVisits::class)->group(function (): void {
