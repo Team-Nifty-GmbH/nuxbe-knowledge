@@ -420,7 +420,7 @@ class Knowledge extends Component
             $this->editorImage = null;
         }
 
-        return $media->getUrl();
+        return route('knowledge.media', ['media' => $media->getKey(), 'filename' => $media->file_name], false);
     }
 
     public function uploadScan(): void
@@ -491,7 +491,7 @@ class Knowledge extends Component
         $this->attachments->stagedFiles = $this->trustedStagedAttachments();
         // The form keeps these between files and takes them from the client as well
         $this->attachments->media_type = null;
-        $this->attachments->disk = 'public';
+        $this->attachments->disk = 'local';
         $this->attachments->custom_properties = [];
         $this->attachments->parent_id = null;
         $this->attachments->model_id = $this->articleForm->id;
@@ -628,6 +628,8 @@ class Knowledge extends Component
                     'name' => pathinfo($upload->getClientOriginalName(), PATHINFO_FILENAME),
                     'file_name' => $upload->getClientOriginalName(),
                     'media' => $upload->getRealPath(),
+                    // newer flux-core versions take new files only from this signed name
+                    'upload' => TemporaryUploadedFile::signPath($temporaryName),
                     'shouldDelete' => false,
                 ];
             })

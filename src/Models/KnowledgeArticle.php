@@ -78,10 +78,10 @@ class KnowledgeArticle extends FluxModel implements HasMedia
             ->acceptsFile(function (File $file): bool {
                 return str_starts_with($file->mimeType, 'image/');
             })
-            ->useDisk('public');
+            ->useDisk('local');
 
         $this->addMediaCollection('attachments')
-            ->useDisk('public');
+            ->useDisk('local');
 
         $this->addMediaCollection('scans')
             ->acceptsFile(function (File $file): bool {
