@@ -152,20 +152,12 @@ class KnowledgeManager
     public function searchDocs(string $term, ?Authenticatable $user): array
     {
         $results = [];
-        $trees = $this->getAllVisibleDocsTrees($user);
+        $words = $this->searchWords($term);
 
-        foreach ($trees as $package => $config) {
-            $this->searchDocsTree($package, $config['label'], $config['tree'], $term, [], [], $results);
+        foreach ($this->getAllVisibleDocsTrees($user) as $package => $config) {
+            $this->searchDocsTree($package, $config['label'], $config['tree'], $term, $words, [], $results);
         }
 
-        // No page holds the exact phrase: a question in plain words still finds the pages holding most of its words.
-        if (! $results && $words = $this->searchWords($term)) {
-            foreach ($trees as $package => $config) {
-                $this->searchDocsTree($package, $config['label'], $config['tree'], $term, $words, [], $results);
-            }
-        }
-
-        // Most words first, a hit in the title counts twice.
         usort($results, fn (array $a, array $b): int => $b['score'] <=> $a['score']);
 
         return array_map(function (array $result): array {
@@ -291,17 +283,20 @@ class KnowledgeManager
 
             $plainText = $this->getDocPlainText($package, $item['relative_path']) ?? '';
             $snippet = SearchSnippet::make($plainText, $term);
-            $score = is_null($snippet) && mb_stripos($item['name'], $term) === false ? 0 : count($words) + 2;
+            // A page needs the exact phrase or at least half of the question's words. It ranks
+            // by the words it holds, the words in its heading counting once more, a bonus for the
+            // exact phrase, and how often the words occur (capped, so one common word cannot win).
+            $phrase = ! is_null($snippet) || mb_stripos($item['name'], $term) !== false;
+            $lowerText = mb_strtolower($plainText);
+            $heading = $item['name'].' '.strtok($plainText, "\n");
+            $found = array_values(array_filter($words, fn (string $word): bool => mb_stripos($item['name'].' '.$plainText, $word) !== false));
+            $score = 0;
 
-            if ($score === 0 && $words) {
-                $haystack = $item['name'].' '.$plainText;
-                $found = array_values(array_filter($words, fn (string $word): bool => mb_stripos($haystack, $word) !== false));
-                $titleHits = count(array_filter($words, fn (string $word): bool => mb_stripos($item['name'], $word) !== false));
-
-                if (count($found) >= max(1, (int) ceil(count($words) / 2))) {
-                    $score = count($found) + $titleHits;
-                    $snippet = SearchSnippet::make($plainText, $found[0]);
-                }
+            if ($phrase || ($found && count($found) >= (int) ceil(count($words) / 2))) {
+                $headingHits = count(array_filter($found, fn (string $word): bool => mb_stripos($heading, $word) !== false));
+                $occurrences = array_sum(array_map(fn (string $word): int => min(mb_substr_count($lowerText, $word), 10), $found));
+                $score = 1000 * (count($found) + $headingHits + ($phrase ? 1 : 0)) + min($occurrences, 999) + 1;
+                $snippet ??= $found ? SearchSnippet::make($plainText, $found[0]) : null;
             }
 
             if ($score === 0) {

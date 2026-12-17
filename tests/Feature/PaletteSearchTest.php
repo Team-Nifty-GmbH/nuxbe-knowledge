@@ -47,7 +47,8 @@ test('palette search returns package doc options', function (): void {
     $response->assertOk();
     $options = $response->json();
 
-    expect($options)->toHaveCount(1)
+    // The exact phrase leads; pages holding only some of the words follow it.
+    expect($options)->not->toBeEmpty()
         ->and($options[0]['type'])->toBe('doc')
         ->and($options[0]['package'])->toBe('test-package')
         ->and($options[0]['path'])->toBe('guides/advanced.md')

@@ -327,3 +327,16 @@ test('searchDocs ignores a question that shares only filler words', function ():
 
     expect($manager->searchDocs('wie buche ich eine rechnung', null))->toBeEmpty();
 });
+
+test('searchDocs keeps word matches next to an exact phrase hit', function (): void {
+    $manager = new KnowledgeManager;
+    $manager->registerDocs(
+        package: 'handbook',
+        path: __DIR__.'/../fixtures/docs-handbook',
+        label: 'Handbuch',
+    );
+
+    $paths = array_column($manager->searchDocs('Kasse mit', null), 'path');
+
+    expect($paths)->toBe(['2-tagesabschluss.md', '1-produktsortierung.md']);
+});
