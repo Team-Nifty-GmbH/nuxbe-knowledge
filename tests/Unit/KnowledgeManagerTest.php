@@ -301,3 +301,29 @@ test('the package registers the core manual in german and english', function ():
         ->and($core['paths']['en'].'/1-time-tracking/0-index.md')->toBeFile()
         ->and($manager->getDocsTree('nuxbe'))->not->toBeEmpty();
 });
+
+test('searchDocs answers a question in plain words', function (): void {
+    $manager = new KnowledgeManager;
+    $manager->registerDocs(
+        package: 'handbook',
+        path: __DIR__.'/../fixtures/docs-handbook',
+        label: 'Handbuch',
+    );
+
+    $results = $manager->searchDocs('wie sortiere ich produkte an der kasse', null);
+
+    expect($results)->not->toBeEmpty()
+        ->and($results[0]['path'])->toBe('1-produktsortierung.md')
+        ->and($results[0])->not->toHaveKey('score');
+});
+
+test('searchDocs ignores a question that shares only filler words', function (): void {
+    $manager = new KnowledgeManager;
+    $manager->registerDocs(
+        package: 'handbook',
+        path: __DIR__.'/../fixtures/docs-handbook',
+        label: 'Handbuch',
+    );
+
+    expect($manager->searchDocs('wie buche ich eine rechnung', null))->toBeEmpty();
+});

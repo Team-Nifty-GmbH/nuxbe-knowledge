@@ -9,8 +9,10 @@ use TeamNiftyGmbH\NuxbeKnowledge\Mcp\Servers\KnowledgeServer;
 use TeamNiftyGmbH\NuxbeKnowledge\Mcp\Tools\CreateKnowledgeArticleTool;
 use TeamNiftyGmbH\NuxbeKnowledge\Mcp\Tools\SearchKnowledgeTool;
 use TeamNiftyGmbH\NuxbeKnowledge\Mcp\Tools\ShowKnowledgeArticleTool;
+use TeamNiftyGmbH\NuxbeKnowledge\Mcp\Tools\ShowKnowledgeDocTool;
 use TeamNiftyGmbH\NuxbeKnowledge\Mcp\Tools\UpdateKnowledgeArticleTool;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
+use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeManager;
 
 beforeEach(function (): void {
     $this->language = Language::factory()->create();
@@ -282,4 +284,34 @@ test('drafts stay hidden from users who may not edit articles', function (): voi
         ->tool(ShowKnowledgeArticleTool::class, ['id' => $draft->getKey()])
         ->assertOk()
         ->assertSee('Entwurf Drucker');
+});
+
+test('search lists a manual page for a question and show-knowledge-doc reads it', function (): void {
+    app(KnowledgeManager::class)->registerDocs(
+        package: 'handbook-test',
+        path: __DIR__.'/../../fixtures/docs-handbook',
+        label: 'Handbuch',
+    );
+
+    KnowledgeServer::actingAs($this->user)
+        ->tool(SearchKnowledgeTool::class, ['query' => 'wie sortiere ich produkte an der kasse'])
+        ->assertOk()
+        ->assertSee('1-produktsortierung.md');
+
+    KnowledgeServer::actingAs($this->user)
+        ->tool(ShowKnowledgeDocTool::class, ['package' => 'handbook-test', 'path' => '1-produktsortierung.md'])
+        ->assertOk()
+        ->assertSee('gilt nur für diese Kasse');
+});
+
+test('show-knowledge-doc refuses paths outside the manual', function (): void {
+    app(KnowledgeManager::class)->registerDocs(
+        package: 'handbook-test',
+        path: __DIR__.'/../../fixtures/docs-handbook',
+        label: 'Handbuch',
+    );
+
+    KnowledgeServer::actingAs($this->user)
+        ->tool(ShowKnowledgeDocTool::class, ['package' => 'handbook-test', 'path' => '../docs/release-notes.md'])
+        ->assertHasErrors();
 });

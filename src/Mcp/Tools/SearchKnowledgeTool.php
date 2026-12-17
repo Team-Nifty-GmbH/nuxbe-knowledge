@@ -25,6 +25,10 @@ class SearchKnowledgeTool extends Tool
         only returned to users who may edit articles. Pass source_type "ticket" to
         search only knowledge that came out of tickets.
 
+        The user manuals of the installed modules are searched too and come first,
+        as hits of type "doc" with package and path; read them with show-knowledge-doc.
+        A question in plain words works, e.g. "wie sortiere ich Produkte an der Kasse".
+
         Use it to answer questions from existing company knowledge before guessing.
     MARKDOWN;
 

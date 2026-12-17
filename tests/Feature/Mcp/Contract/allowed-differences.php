@@ -24,6 +24,18 @@ return [
         'reason' => '0.6 left the instructions out of the 2025-03-26 initialize answer, 1.x sends them like on the newer versions; additive',
     ],
     [
+        'server' => 'knowledge', 'protocol' => '*', 'case' => 'initialize', 'path' => 'result.instructions',
+        'reason' => 'The instructions name the new show-knowledge-doc tool and the module manuals in the search; additive text',
+    ],
+    [
+        'server' => 'knowledge', 'protocol' => '*', 'case' => 'tools/list', 'path' => 'result.tools.0.description',
+        'reason' => 'search-knowledge explains that module manual pages come first and plain questions work; same schema',
+    ],
+    [
+        'server' => 'knowledge', 'protocol' => '*', 'case' => 'tools/list', 'path' => 'result.tools.4',
+        'reason' => 'New read only tool show-knowledge-doc appended after the existing four; clients see one more tool',
+    ],
+    [
         'server' => 'knowledge', 'protocol' => '2024-11-05', 'case' => '*', 'path' => '*',
         'reason' => '1.x answers 2024-11-05 with error -32022 "Unsupported protocol version" (supported: 2025-03-26, 2025-06-18, 2025-11-25). 0.6 echoed any version. No client of ours is known to ask for it',
     ],
