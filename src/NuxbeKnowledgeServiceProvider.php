@@ -146,6 +146,17 @@ class NuxbeKnowledgeServiceProvider extends ServiceProvider
             label: 'Nuxbe Knowledge',
             icon: 'book-open',
         );
+
+        // The manual of the core features, which have no package of their own to register it.
+        app(KnowledgeManager::class)->registerDocs(
+            package: 'nuxbe',
+            path: [
+                'de' => __DIR__.'/../handbook/de',
+                'en' => __DIR__.'/../handbook/en',
+            ],
+            label: 'nuxbe',
+            icon: 'book-open',
+        );
     }
 
     protected function registerEditorButtons(): void
