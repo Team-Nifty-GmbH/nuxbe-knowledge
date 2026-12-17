@@ -290,6 +290,18 @@ test('the package registers its own user guide in german and english', function 
         ->and($paths['en'].'/0-index.md')->toBeFile();
 });
 
+test('the package registers the core manual in german and english', function (): void {
+    $manager = app(KnowledgeManager::class);
+    $core = $manager->getRegisteredPackages()['nuxbe'] ?? [];
+
+    expect($core['label'] ?? null)->toBe('nuxbe')
+        ->and($core['icon'] ?? null)->toBe('book-open')
+        ->and($core['paths'] ?? [])->toHaveKeys(['de', 'en'])
+        ->and($core['paths']['de'].'/1-zeiterfassung/0-index.md')->toBeFile()
+        ->and($core['paths']['en'].'/1-time-tracking/0-index.md')->toBeFile()
+        ->and($manager->getDocsTree('nuxbe'))->not->toBeEmpty();
+});
+
 test('searchDocs answers a question in plain words', function (): void {
     $manager = new KnowledgeManager;
     $manager->registerDocs(
