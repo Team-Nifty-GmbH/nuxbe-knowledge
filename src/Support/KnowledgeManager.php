@@ -152,12 +152,51 @@ class KnowledgeManager
     public function searchDocs(string $term, ?Authenticatable $user): array
     {
         $results = [];
+        $trees = $this->getAllVisibleDocsTrees($user);
 
-        foreach ($this->getAllVisibleDocsTrees($user) as $package => $config) {
-            $this->searchDocsTree($package, $config['label'], $config['tree'], $term, [], $results);
+        foreach ($trees as $package => $config) {
+            $this->searchDocsTree($package, $config['label'], $config['tree'], $term, [], [], $results);
         }
 
-        return $results;
+        // No page holds the exact phrase: a question in plain words still finds the pages holding most of its words.
+        if (! $results && $words = $this->searchWords($term)) {
+            foreach ($trees as $package => $config) {
+                $this->searchDocsTree($package, $config['label'], $config['tree'], $term, $words, [], $results);
+            }
+        }
+
+        // Most words first, a hit in the title counts twice.
+        usort($results, fn (array $a, array $b): int => $b['score'] <=> $a['score']);
+
+        return array_map(function (array $result): array {
+            unset($result['score']);
+
+            return $result;
+        }, $results);
+    }
+
+    /**
+     * The words of a question worth looking for. Short words and German filler are
+     * dropped, long words lose their ending so "sortiere" still finds "Sortierung".
+     *
+     * ponytail: crude stemming by cutting two letters, a real stemmer if ranking needs it.
+     */
+    protected function searchWords(string $term): array
+    {
+        $stopWords = [
+            'aber', 'alle', 'auch', 'beim', 'bitte', 'dass', 'dein', 'deine', 'diese', 'dieser',
+            'eine', 'einem', 'einen', 'einer', 'eines', 'geht', 'gibt', 'habe', 'haben', 'kann',
+            'machen', 'meine', 'meinen', 'muss', 'nach', 'nicht', 'oder', 'sich', 'sind', 'soll',
+            'über', 'und', 'unter', 'warum', 'welche', 'welcher', 'werden', 'wieso', 'wird', 'with',
+            'what', 'when', 'where', 'which', 'does', 'from', 'have', 'that', 'this', 'your',
+        ];
+
+        return collect(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower($term), -1, PREG_SPLIT_NO_EMPTY))
+            ->filter(fn (string $word): bool => mb_strlen($word) >= 4 && ! in_array($word, $stopWords, true))
+            ->map(fn (string $word): string => mb_strlen($word) > 6 ? mb_substr($word, 0, -2) : $word)
+            ->unique()
+            ->values()
+            ->all();
     }
 
     public function getDocPlainText(string $package, string $relativePath): ?string
@@ -231,6 +270,7 @@ class KnowledgeManager
         string $label,
         array $items,
         string $term,
+        array $words,
         array $breadcrumb,
         array &$results,
     ): void {
@@ -241,6 +281,7 @@ class KnowledgeManager
                     $label,
                     $item['children'] ?? [],
                     $term,
+                    $words,
                     array_merge($breadcrumb, [$item['name']]),
                     $results,
                 );
@@ -250,8 +291,20 @@ class KnowledgeManager
 
             $plainText = $this->getDocPlainText($package, $item['relative_path']) ?? '';
             $snippet = SearchSnippet::make($plainText, $term);
+            $score = is_null($snippet) && mb_stripos($item['name'], $term) === false ? 0 : count($words) + 2;
 
-            if (is_null($snippet) && mb_stripos($item['name'], $term) === false) {
+            if ($score === 0 && $words) {
+                $haystack = $item['name'].' '.$plainText;
+                $found = array_values(array_filter($words, fn (string $word): bool => mb_stripos($haystack, $word) !== false));
+                $titleHits = count(array_filter($words, fn (string $word): bool => mb_stripos($item['name'], $word) !== false));
+
+                if (count($found) >= max(1, (int) ceil(count($words) / 2))) {
+                    $score = count($found) + $titleHits;
+                    $snippet = SearchSnippet::make($plainText, $found[0]);
+                }
+            }
+
+            if ($score === 0) {
                 continue;
             }
 
@@ -262,6 +315,7 @@ class KnowledgeManager
                 'title' => $item['name'],
                 'breadcrumb' => implode(' › ', array_merge([$label], $breadcrumb)),
                 'snippet' => $snippet ?? SearchSnippet::fallback($plainText),
+                'score' => $score,
             ];
         }
     }

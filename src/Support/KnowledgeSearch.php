@@ -28,9 +28,10 @@ class KnowledgeSearch
             return $articles;
         }
 
+        // The manuals of the installed modules answer "how do I" questions, so they lead.
         return array_merge(
+            array_slice(app(KnowledgeManager::class)->searchDocs($term, $user), 0, $limit),
             $articles,
-            app(KnowledgeManager::class)->searchDocs($term, $user),
         );
     }
 
