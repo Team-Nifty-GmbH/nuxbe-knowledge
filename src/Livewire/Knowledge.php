@@ -518,7 +518,7 @@ class Knowledge extends Component
         $article = resolve_static(KnowledgeArticle::class, 'query')
             ->visibleToUser($user)
             ->draftsOnlyForEditors($user, $this->canManageDrafts)
-            ->with(['categories', 'roles', 'users'])
+            ->with(['categories', 'roles', 'tenants:id', 'users'])
             ->whereKey($articleId)->first();
 
         if (! $article) {
@@ -528,6 +528,7 @@ class Knowledge extends Component
         $this->selectedArticleId = $article->getKey();
         $this->articleForm->fill($article);
         $this->articleForm->categories = $article->categories->pluck('id')->toArray();
+        $this->articleForm->tenants = $article->tenants->pluck('id')->toArray();
         $this->articleForm->visibility_mode = $article->visibility_mode ?? 'public';
         $this->articleForm->roles = $article->roles->map(fn ($role) => [
             'role_id' => $role->getKey(),

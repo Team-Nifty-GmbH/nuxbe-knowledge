@@ -4,6 +4,7 @@ namespace TeamNiftyGmbH\NuxbeKnowledge\Rulesets\KnowledgeArticle;
 
 use FluxErp\Models\Category;
 use FluxErp\Models\Role;
+use FluxErp\Models\Tenant;
 use FluxErp\Models\User;
 use FluxErp\Rules\ModelExists;
 use FluxErp\Rules\MorphClassExists;
@@ -72,6 +73,14 @@ class UpdateKnowledgeArticleRuleset extends FluxRuleset
             'categories.*' => [
                 'integer',
                 app(ModelExists::class, ['model' => Category::class]),
+            ],
+            'tenants' => [
+                'nullable',
+                'array',
+            ],
+            'tenants.*' => [
+                'integer',
+                app(ModelExists::class, ['model' => Tenant::class]),
             ],
             'visibility_mode' => [
                 'nullable',

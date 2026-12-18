@@ -36,6 +36,14 @@ return [
         'reason' => 'New read only tool show-knowledge-doc appended after the existing four; clients see one more tool',
     ],
     [
+        'server' => 'knowledge', 'protocol' => '*', 'case' => 'tools/list', 'path' => 'result.tools.2.description',
+        'reason' => 'create-knowledge-article explains the optional tenants; additive text',
+    ],
+    [
+        'server' => 'knowledge', 'protocol' => '*', 'case' => 'tools/list', 'path' => 'result.tools.2.inputSchema.properties.tenants',
+        'reason' => 'create-knowledge-article takes optional tenants (array of integers); not required, old calls stay valid',
+    ],
+    [
         'server' => 'knowledge', 'protocol' => '2024-11-05', 'case' => '*', 'path' => '*',
         'reason' => '1.x answers 2024-11-05 with error -32022 "Unsupported protocol version" (supported: 2025-03-26, 2025-06-18, 2025-11-25). 0.6 echoed any version. No client of ours is known to ask for it',
     ],

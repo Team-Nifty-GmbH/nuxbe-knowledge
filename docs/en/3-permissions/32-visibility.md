@@ -28,3 +28,11 @@ Below the box a sentence describes the selected mode once more.
 > **Note:** A whitelist without any roles or users restricts nothing, the article is then visible to everyone.
 
 The example article "Requesting leave" is set to **Whitelist** with the role **Verwaltung** (office) and the **Edit** permission: only the office sees it and may maintain it.
+
+## Tenants
+
+If you work with several tenants, assign an article to one or more of them in the **Tenants** field. A user who is assigned only some tenants in the user settings then sees only the articles of these tenants and the articles without a tenant. This applies in the Knowledge Base and to AI assistants the user connected.
+
+Leave the field empty and every tenant sees the article. Users without assigned tenants see every article. The module manuals belong to no tenant and are always available to everyone.
+
+Tenants add to the rules above: an article set to **Whitelist** stays limited to the listed roles and users within its tenant as well.

@@ -24,6 +24,8 @@ class KnowledgeArticleForm extends FluxForm
 
     public int $sort_order = 0;
 
+    public array $tenants = [];
+
     public array $users = [];
 
     public ?string $title = null;

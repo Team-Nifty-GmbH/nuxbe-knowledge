@@ -24,6 +24,9 @@ class CreateKnowledgeArticleTool extends Tool
         Only capture reusable knowledge, not one-off customer details. When the article
         summarises a ticket or an order, pass source_type and source_id so the article
         stays traceable back to it.
+
+        Pass tenants to show the article only to users of those tenants. Without
+        tenants every tenant sees it.
     MARKDOWN;
 
     public function handle(Request $request): Response
@@ -41,6 +44,8 @@ class CreateKnowledgeArticleTool extends Tool
             'source_type' => 'nullable|string|max:255|required_with:source_id',
             'source_id' => 'nullable|integer|required_with:source_type',
             'change_summary' => 'nullable|string|max:255',
+            'tenants' => 'nullable|array',
+            'tenants.*' => 'integer',
         ]);
 
         try {
@@ -52,6 +57,7 @@ class CreateKnowledgeArticleTool extends Tool
                 'source_type' => $validated['source_type'] ?? null,
                 'source_id' => $validated['source_id'] ?? null,
                 'change_summary' => $validated['change_summary'] ?? null,
+                'tenants' => $validated['tenants'] ?? null,
             ])->checkPermission()->validate()->execute();
         } catch (UnauthorizedException) {
             return Response::error(__('You are not allowed to create knowledge articles.'));
@@ -83,6 +89,9 @@ class CreateKnowledgeArticleTool extends Tool
                 ->description(__('Id of the source record named by source_type.')),
             'change_summary' => $schema->string()
                 ->description(__('Short note on where this article came from, kept with the version.')),
+            'tenants' => $schema->array()
+                ->items($schema->integer())
+                ->description(__('Ids of the tenants whose users may see the article. Leave out for every tenant.')),
         ];
     }
 }

@@ -9,6 +9,8 @@ Der Assistent kann
 - einen neuen Artikel schreiben,
 - einen bestehenden Artikel überarbeiten.
 
+Ist der Benutzer nur bestimmten Mandanten zugewiesen, findet der Assistent nur die Artikel dieser Mandanten und die Artikel ohne Mandant, siehe [Mandanten](../3-berechtigungen/32-sichtbarkeit.md#mandanten). Einem neuen Artikel kann er Mandanten mitgeben; ohne Angabe gilt der Artikel für alle Mandanten.
+
 Neue Artikel des Assistenten sind Entwürfe, außer er veröffentlicht sie ausdrücklich. Sie finden sie über **Entwürfe anzeigen**, prüfen sie und veröffentlichen sie, siehe [Freigabe](../2-schreiben/23-freigabe.md). Jede Änderung des Assistenten steht wie jede andere Speicherung in der [Versionshistorie](../2-schreiben/26-versionen.md).
 
 ## Wissen aus Tickets

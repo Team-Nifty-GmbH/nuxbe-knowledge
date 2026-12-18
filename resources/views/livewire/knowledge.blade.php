@@ -140,6 +140,16 @@
                     :request="['url' => route('search', \FluxErp\Models\Category::class), 'method' => 'POST', 'params' => ['where' => [['model_type', '=', morph_alias(\TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle::class)]]]]"
                 />
 
+                <x-select.styled
+                    wire:model.number="articleForm.tenants"
+                    :label="__('Tenants')"
+                    :hint="__('Leave empty to show the article to every tenant.')"
+                    multiple
+                    select="label:name|value:id"
+                    unfiltered
+                    :request="['url' => route('search', \FluxErp\Models\Tenant::class), 'method' => 'POST']"
+                />
+
                 <x-flux::editor wire:model="articleForm.content" scope="knowledge" :label="__('Content')" class="min-h-[500px]" />
 
                 <div>

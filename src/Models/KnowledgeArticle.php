@@ -4,11 +4,14 @@ namespace TeamNiftyGmbH\NuxbeKnowledge\Models;
 
 use FluxErp\Models\FluxModel;
 use FluxErp\Models\Role;
+use FluxErp\Models\Tenant;
 use FluxErp\Models\User;
 use FluxErp\Settings\SearchSettings;
 use FluxErp\Traits\Model\Categorizable;
 use FluxErp\Traits\Model\HasAttributeTranslations;
 use FluxErp\Traits\Model\HasPackageFactory;
+use FluxErp\Traits\Model\HasTenantAssignment;
+use FluxErp\Traits\Model\HasTenants;
 use FluxErp\Traits\Model\HasUserModification;
 use FluxErp\Traits\Model\HasUuid;
 use FluxErp\Traits\Model\InteractsWithMedia;
@@ -28,7 +31,7 @@ use TeamNiftyGmbH\NuxbeKnowledge\Database\Factories\KnowledgeArticleFactory;
 
 class KnowledgeArticle extends FluxModel implements HasMedia
 {
-    use Categorizable, HasAttributeTranslations, HasPackageFactory, HasUserModification, HasUuid, InteractsWithMedia, SoftDeletes;
+    use Categorizable, HasAttributeTranslations, HasPackageFactory, HasTenantAssignment, HasTenants, HasUserModification, HasUuid, InteractsWithMedia, SoftDeletes;
     use Searchable {
         embedderDefinition as protected baseEmbedderDefinition;
     }
@@ -95,6 +98,15 @@ class KnowledgeArticle extends FluxModel implements HasMedia
         return $this->belongsToMany(Role::class, 'knowledge_article_role')
             ->withPivot('permission_level')
             ->withTimestamps();
+    }
+
+    /**
+     * The tenants this article belongs to. None means every tenant, and a user
+     * assigned to tenants only reads the articles of theirs (HasTenantAssignment).
+     */
+    public function tenants(): BelongsToMany
+    {
+        return $this->belongsToMany(Tenant::class, 'knowledge_article_tenant');
     }
 
     public function users(): BelongsToMany

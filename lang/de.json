@@ -65,5 +65,8 @@
     "Uploading...": "Wird hochgeladen...",
     "Scan upload failed.": "Scan-Upload fehlgeschlagen.",
     "Everyone can see this article. Assign Edit to let roles or users change it.": "Alle Benutzer können diesen Artikel sehen. Mit der Berechtigung Bearbeiten dürfen die zugewiesenen Rollen oder Benutzer ihn ändern.",
-    "You are not allowed to edit this article.": "Keine Berechtigung, diesen Artikel zu bearbeiten."
+    "You are not allowed to edit this article.": "Keine Berechtigung, diesen Artikel zu bearbeiten.",
+    "Leave empty to show the article to every tenant.": "Leer lassen, dann sehen alle Mandanten den Artikel.",
+    "Tenants": "Mandanten",
+    "Ids of the tenants whose users may see the article. Leave out for every tenant.": "IDs der Mandanten, deren Benutzer den Artikel sehen dürfen. Weglassen für alle Mandanten."
 }
