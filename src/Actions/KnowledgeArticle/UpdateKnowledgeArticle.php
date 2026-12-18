@@ -45,6 +45,7 @@ class UpdateKnowledgeArticle extends FluxAction
         $changeSummary = Arr::pull($this->data, 'change_summary');
         $categories = Arr::pull($this->data, 'categories');
         $roles = Arr::pull($this->data, 'roles');
+        $tenants = Arr::pull($this->data, 'tenants');
         $users = Arr::pull($this->data, 'users');
         $visibilityMode = Arr::pull($this->data, 'visibility_mode');
 
@@ -63,6 +64,10 @@ class UpdateKnowledgeArticle extends FluxAction
 
         if (is_array($categories)) {
             $article->categories()->sync($categories);
+        }
+
+        if (is_array($tenants)) {
+            $article->tenants()->sync($tenants);
         }
 
         if (is_array($roles)) {
