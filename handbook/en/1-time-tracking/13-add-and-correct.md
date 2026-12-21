@@ -28,6 +28,20 @@ Forgotten or wrong times are added under **Human Resources > Work Times**. This 
 2. Click **Edit** in the row, change the details and click **Save**.
 3. To remove it, click **Delete** and confirm.
 
+## Show corrections to employees
+
+Employees can see what was changed on their workdays. This is switched off at first.
+
+1. Open **Settings > System > Core Settings**.
+2. Switch on **Show employees the corrections of their work times**.
+3. Click **Save**.
+
+Every employee then finds the **Work Times** tab with their own workdays and breaks under **My Employee Profile**, see [See your own corrections](11-workday.md#see-your-own-corrections).
+
+> **Note:** Employees also see the name of the person who changed or deleted a time.
+
+> **Note:** The corrections come from the activity log. It keeps changes for 365 days unless you set something else. After that the corrections and the recorded end are missing, the recorded start stays. Change the period under **Settings > System > Activity Log Settings**.
+
 ## Pitfalls
 
 > **Note:** A user can have only one workday per period. If an added workday overlaps an existing one, nuxbe refuses it. Correct the existing one instead.

@@ -25,3 +25,17 @@ nuxbe stoppt dabei alle Arbeitszeiten, die noch laufen, und schließt sie ab.
 > **Hinweis:** Beenden Sie den Arbeitstag während einer laufenden Pause, endet der Arbeitstag mit dem Beginn der Pause. Klicken Sie also erst auf **Fortsetzen**, wenn Sie nach der Pause noch gearbeitet haben.
 
 > **Hinweis:** Haben Sie vergessen, den Arbeitstag zu starten oder zu beenden, kann ein Verantwortlicher ihn nachtragen oder korrigieren, siehe [Zeiten nachtragen und korrigieren](13-nachtragen-und-korrigieren.md).
+
+## Eigene Korrekturen ansehen
+
+Hat Ihr Betrieb die Anzeige eingeschaltet, sehen Sie unter **Mein Mitarbeiterprofil** im Reiter **Arbeitszeiten** Ihre Arbeitstage und Pausen:
+
+| Spalte | Bedeutung |
+|---|---|
+| Erfasster Beginn, Erfasstes Ende | Die Zeit, die zuerst gespeichert wurde, z. B. beim Stempeln |
+| Aktueller Beginn, Aktuelles Ende | Die Zeit, die jetzt gilt |
+| Korrekturen | Wer wann etwas geändert hat, mit altem und neuem Wert |
+
+Ein gelöschter Eintrag bleibt in der Liste stehen. Die aktuellen Zeiten sind dann leer, unter **Korrekturen** steht, wer ihn gelöscht hat.
+
+> **Hinweis:** Wurde ein Arbeitstag von Hand nachgetragen, steht unter **Erfasster Beginn** und **Erfasstes Ende** die nachgetragene Zeit.
