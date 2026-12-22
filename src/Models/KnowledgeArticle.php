@@ -90,7 +90,13 @@ class KnowledgeArticle extends FluxModel implements HasMedia
             ->acceptsFile(function (File $file): bool {
                 return $file->mimeType === 'application/pdf'
                     || str_starts_with($file->mimeType, 'image/');
-            });
+            })
+            ->useDisk('local');
+    }
+
+    public function storesMediaPrivately(): bool
+    {
+        return true;
     }
 
     public function roles(): BelongsToMany
