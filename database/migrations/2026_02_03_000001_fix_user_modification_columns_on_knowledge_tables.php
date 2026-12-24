@@ -25,15 +25,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('knowledge_articles', function (Blueprint $table): void {
-            $table->unsignedBigInteger('created_by')->nullable()->change();
-            $table->unsignedBigInteger('updated_by')->nullable()->change();
-            $table->unsignedBigInteger('deleted_by')->nullable()->change();
-        });
-
-        Schema::table('knowledge_article_versions', function (Blueprint $table): void {
-            $table->unsignedBigInteger('created_by')->nullable()->change();
-            $table->dropColumn('updated_by');
-        });
+        // The create migrations already define these columns as strings, and the values
+        // ("user:1") do not fit the integer columns this once went back to.
     }
 };

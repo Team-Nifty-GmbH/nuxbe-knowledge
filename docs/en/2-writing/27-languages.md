@@ -17,4 +17,6 @@ Pick a language in the language field. Title and text appear in that language. W
 
 The save goes into the language shown in the language field. The other languages stay as they are.
 
+> **Note:** Switching the language loads the saved text of the new language into the form. Save before you switch, otherwise unsaved changes are lost.
+
 > **Note:** Categories, visibility, attachments and the **Published** switch apply to all languages together.

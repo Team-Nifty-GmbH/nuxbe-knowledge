@@ -2,6 +2,7 @@
 
 namespace TeamNiftyGmbH\NuxbeKnowledge\Models;
 
+use FluxErp\Contracts\ExcludedFromSearch;
 use FluxErp\Models\FluxModel;
 use FluxErp\Models\Role;
 use FluxErp\Models\Tenant;
@@ -29,7 +30,7 @@ use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\File;
 use TeamNiftyGmbH\NuxbeKnowledge\Database\Factories\KnowledgeArticleFactory;
 
-class KnowledgeArticle extends FluxModel implements HasMedia
+class KnowledgeArticle extends FluxModel implements ExcludedFromSearch, HasMedia
 {
     use Categorizable, HasAttributeTranslations, HasPackageFactory, HasTenantAssignment, HasTenants, HasUserModification, HasUuid, InteractsWithMedia, SoftDeletes;
     use Searchable {

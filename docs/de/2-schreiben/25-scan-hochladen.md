@@ -14,6 +14,8 @@ Was danach passiert, hängt vom KI Modul ab:
 - **Mit KI Modul und eingeschalteter Wissenserfassung**: Die KI liest den Scan Seite für Seite und ersetzt den Text des Artikels durch den erkannten Inhalt. Der Artikel wird dabei zum Entwurf, in der Versionshistorie steht ein neuer Eintrag mit dem Dateinamen des Scans. Prüfen Sie den Text und veröffentlichen Sie den Artikel, siehe [Freigabe](23-freigabe.md).
 - **Ohne KI Modul**: Der Scan wird am Artikel gespeichert, der Text des Artikels bleibt unverändert.
 
+In beiden Fällen meldet nuxbe **Scan hochgeladen.** und die Datei steht unter dem Text im Abschnitt **Scans**. Ein Klick öffnet sie.
+
 > **Hinweis:** Der erkannte Text ersetzt den bisherigen Inhalt. Der alte Stand bleibt in der [Versionshistorie](26-versionen.md) und lässt sich dort wiederherstellen.
 
 > **Hinweis:** Die Schaltfläche erscheint nur, wenn Sie den Artikel bearbeiten dürfen.

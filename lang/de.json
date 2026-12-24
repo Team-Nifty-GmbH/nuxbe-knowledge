@@ -68,5 +68,16 @@
     "You are not allowed to edit this article.": "Keine Berechtigung, diesen Artikel zu bearbeiten.",
     "Leave empty to show the article to every tenant.": "Leer lassen, dann sehen alle Mandanten den Artikel.",
     "Tenants": "Mandanten",
-    "Ids of the tenants whose users may see the article. Leave out for every tenant.": "IDs der Mandanten, deren Benutzer den Artikel sehen dürfen. Weglassen für alle Mandanten."
+    "Ids of the tenants whose users may see the article. Leave out for every tenant.": "IDs der Mandanten, deren Benutzer den Artikel sehen dürfen. Weglassen für alle Mandanten.",
+    "Search in content (Ctrl+K)": "Im Inhalt suchen (Strg+K)",
+    "Search in articles and docs...": "In Artikeln und Handbüchern suchen...",
+    "Video": "Video",
+    "This article is locked and cannot be changed.": "Dieser Artikel ist gesperrt und kann nicht geändert werden.",
+    "Authentication required.": "Anmeldung erforderlich.",
+    "Article not found or not accessible.": "Artikel nicht gefunden oder nicht zugänglich.",
+    "Manual page not found or not accessible.": "Handbuchseite nicht gefunden oder nicht zugänglich.",
+    "You are not allowed to create knowledge articles.": "Sie dürfen keine Wissensartikel anlegen.",
+    "Scans": "Scans",
+    "Scan uploaded.": "Scan hochgeladen.",
+    "This text cannot be saved, a part of it is too large.": "Dieser Text lässt sich nicht speichern, ein Teil davon ist zu groß."
 }

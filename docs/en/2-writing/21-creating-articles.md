@@ -7,6 +7,7 @@
 2. The form opens on the right with these fields:
    - **Title**: the article title. Required.
    - **Categories**: one or more categories the article appears in. Without a category the article is listed below the categories in the sidebar.
+   - **Tenants**: the tenants the article applies to, see [Visibility and permissions](../3-permissions/32-visibility.md). Empty means all of them.
    - **Content**: the text. The editor toolbar offers bold, headings, lists, links and tables, among others.
    - **File Attachments**: files readers can download, see [Files and images](24-files-and-images.md).
    - **Published**: switched on. Switch it off to save the article as a draft, see [Publishing](23-publishing.md).

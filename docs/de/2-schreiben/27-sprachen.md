@@ -17,4 +17,6 @@ Wählen Sie im Sprachfeld eine Sprache. Titel und Text erscheinen in dieser Spra
 
 Gespeichert wird in der Sprache, die im Sprachfeld steht. Die anderen Sprachen bleiben unverändert.
 
+> **Hinweis:** Beim Wechsel der Sprache lädt das Formular den gespeicherten Text der neuen Sprache. Speichern Sie deshalb, bevor Sie die Sprache wechseln, sonst gehen ungespeicherte Änderungen verloren.
+
 > **Hinweis:** Kategorien, Sichtbarkeit, Anhänge und der Schalter **Veröffentlicht** gelten für alle Sprachen gemeinsam.

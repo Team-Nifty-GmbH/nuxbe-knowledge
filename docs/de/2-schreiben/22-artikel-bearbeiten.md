@@ -1,6 +1,6 @@
 # Artikel bearbeiten
 
-Bearbeiten können Sie einen Artikel, wenn Sie Super Admin sind oder für den Artikel die Berechtigung **Bearbeiten** haben, siehe [Sichtbarkeit und Rechte](../3-berechtigungen/32-sichtbarkeit.md). Sonst fehlen die Schaltflächen **Bearbeiten** und **Löschen**.
+Bearbeiten können Sie einen Artikel, wenn Sie Super Admin sind, den Artikel selbst angelegt haben oder für den Artikel die Berechtigung **Bearbeiten** haben, siehe [Sichtbarkeit und Rechte](../3-berechtigungen/32-sichtbarkeit.md). Sonst fehlen die Schaltflächen **Bearbeiten** und **Löschen**.
 
 1. Öffnen Sie den Artikel in der Seitenleiste.
 2. Klicken Sie auf **Bearbeiten**.

@@ -54,13 +54,9 @@ class KnowledgeManager
             return [];
         }
 
-        $languageCode = $this->resolveLanguageCode();
-
-        return Cache::remember(
-            "knowledge.docs.tree.{$package}.{$languageCode}",
-            3600,
-            fn () => $this->scanDirectory($path, $path)
-        );
+        // Not cached: reading a few folders is cheaper than the cache round trip, and a
+        // cached tree kept pointing at renamed or missing pages after an update
+        return $this->scanDirectory($path, $path);
     }
 
     public function renderDoc(string $package, string $relativePath): ?string
@@ -286,10 +282,12 @@ class KnowledgeManager
             // A page needs the exact phrase or at least half of the question's words. It ranks
             // by the words it holds, the words in its heading counting once more, a bonus for the
             // exact phrase, and how often the words occur (capped, so one common word cannot win).
-            $phrase = ! is_null($snippet) || mb_stripos($item['name'], $term) !== false;
+            // the heading is shown, the words of the file name still find the page
+            $names = $item['name'].' '.($item['file_name'] ?? '');
+            $phrase = ! is_null($snippet) || mb_stripos($names, $term) !== false;
             $lowerText = mb_strtolower($plainText);
-            $heading = $item['name'].' '.strtok($plainText, "\n");
-            $found = array_values(array_filter($words, fn (string $word): bool => mb_stripos($item['name'].' '.$plainText, $word) !== false));
+            $heading = $names.' '.strtok($plainText, "\n");
+            $found = array_values(array_filter($words, fn (string $word): bool => mb_stripos($names.' '.$plainText, $word) !== false));
             $score = 0;
 
             if ($phrase || ($found && count($found) >= (int) ceil(count($words) / 2))) {
@@ -483,10 +481,15 @@ class KnowledgeManager
         $languageId = Session::get('selectedLanguageId');
 
         if ($languageId) {
-            $language = Language::query()->whereKey($languageId)->first();
+            // asked once per manual page while searching, so remember it for the request
+            $languageCode = Cache::memo()->remember(
+                'knowledge_language_code_'.$languageId,
+                600,
+                fn () => Language::query()->whereKey($languageId)->value('language_code') ?? ''
+            );
 
-            if ($language) {
-                return $language->language_code;
+            if ($languageCode) {
+                return $languageCode;
             }
         }
 
@@ -522,13 +525,27 @@ class KnowledgeManager
             } elseif (str_ends_with($entry, '.md')) {
                 $items[] = [
                     'type' => 'file',
-                    'name' => $this->formatName(pathinfo($entry, PATHINFO_FILENAME)),
+                    'name' => $this->headingOf($currentPath.'/'.$entry)
+                        ?? $this->formatName(pathinfo($entry, PATHINFO_FILENAME)),
+                    'file_name' => $this->formatName(pathinfo($entry, PATHINFO_FILENAME)),
                     'relative_path' => $relativePath,
                 ];
             }
         }
 
         return $items;
+    }
+
+    /**
+     * The first heading of a page. File names carry no umlauts and are often shorter
+     * than the title the page gives itself.
+     */
+    protected function headingOf(string $file): ?string
+    {
+        // ponytail: only the first lines are read, a page that opens with a long preamble falls back to its file name
+        $head = (string) @file_get_contents($file, false, null, 0, 1024);
+
+        return preg_match('/^#\s+(.+)$/m', $head, $matches) ? trim($matches[1]) : null;
     }
 
     protected function formatName(string $name): string

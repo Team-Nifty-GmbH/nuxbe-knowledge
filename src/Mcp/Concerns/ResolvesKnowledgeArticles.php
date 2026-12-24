@@ -4,6 +4,7 @@ namespace TeamNiftyGmbH\NuxbeKnowledge\Mcp\Concerns;
 
 use Illuminate\Contracts\Auth\Authenticatable;
 use League\CommonMark\CommonMarkConverter;
+use League\CommonMark\Extension\Table\TableExtension;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 
@@ -28,9 +29,14 @@ trait ResolvesKnowledgeArticles
      */
     protected function markdownToHtml(string $markdown): string
     {
-        return (new CommonMarkConverter([
+        $converter = new CommonMarkConverter([
             'html_input' => 'escape',
             'allow_unsafe_links' => false,
-        ]))->convert($markdown)->getContent();
+        ]);
+
+        // Tables only: a task list becomes checkboxes, and the filter on saving drops those with their state
+        $converter->getEnvironment()->addExtension(new TableExtension);
+
+        return $converter->convert($markdown)->getContent();
     }
 }

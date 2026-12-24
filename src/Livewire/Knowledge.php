@@ -6,12 +6,14 @@ use FluxErp\Actions\Media\UploadMedia;
 use FluxErp\Livewire\Forms\MediaUploadForm;
 use FluxErp\Models\Category;
 use FluxErp\Models\Language;
+use FluxErp\Models\Media;
 use FluxErp\Traits\Livewire\Actions;
 use FluxErp\Traits\Livewire\WithFileUploads;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Locked;
@@ -19,6 +21,8 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Spatie\Permission\Exceptions\UnauthorizedException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\CreateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\DeleteKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Livewire\Forms\KnowledgeArticleForm;
@@ -33,6 +37,9 @@ class Knowledge extends Component
     public KnowledgeArticleForm $articleForm;
 
     public MediaUploadForm $attachments;
+
+    #[Locked]
+    public bool $canCreate = false;
 
     #[Locked]
     public bool $canEdit = false;
@@ -58,6 +65,9 @@ class Knowledge extends Component
     public array $packageDocs = [];
 
     public ?TemporaryUploadedFile $scanUpload = null;
+
+    #[Locked]
+    public array $scans = [];
 
     public string $search = '';
 
@@ -87,9 +97,19 @@ class Knowledge extends Component
 
     public function mount(): void
     {
+        // Without a chosen language the texts are read and saved in the language of the
+        // user, so that is the one to show and to keep for the save
         $this->languageId = Session::get('selectedLanguageId')
+            ?? resolve_static(Language::class, 'query')
+                ->where('language_code', app()->getLocale())
+                ->value('id')
             ?? resolve_static(Language::class, 'default')?->getKey();
 
+        if ($this->languageId) {
+            Session::put('selectedLanguageId', $this->languageId);
+        }
+
+        $this->canCreate = CreateKnowledgeArticle::canPerformAction(false);
         $this->canManageDrafts = UpdateKnowledgeArticle::canPerformAction(false);
 
         $this->loadCategories();
@@ -144,7 +164,10 @@ class Knowledge extends Component
         Session::put('selectedLanguageId', $this->languageId);
 
         if ($this->selectedArticleId) {
+            $editing = $this->editing;
             $this->selectArticle($this->selectedArticleId);
+            // Translating means switching the language while the editor is open
+            $this->editing = $editing && $this->canEdit;
         }
 
         $this->loadPackageDocs();
@@ -152,9 +175,7 @@ class Knowledge extends Component
         if ($this->selectedPackageDoc) {
             $package = $this->selectedPackageDoc['package'];
             $oldPath = $this->selectedPackageDoc['path'];
-            $prefix = explode('-', pathinfo($oldPath, PATHINFO_FILENAME))[0];
-
-            $newPath = $this->findFileInTree($this->packageDocs[$package]['tree'] ?? [], $prefix);
+            $newPath = $this->findFileInTree($this->packageDocs[$package]['tree'] ?? [], $this->prefixPath($oldPath));
 
             if ($newPath) {
                 $this->selectPackageDoc($package, $newPath['relative_path']);
@@ -189,13 +210,61 @@ class Knowledge extends Component
         $this->loadCategories();
     }
 
+    /**
+     * Files of an article are read and written with the rights on that article.
+     */
+    public function download(?Media $media): StreamedResponse
+    {
+        abort_unless(
+            $media?->exists
+            && $this->articleForm->id
+            && $media->model_type === morph_alias(KnowledgeArticle::class)
+            && (int) $media->model_id === (int) $this->articleForm->id,
+            403
+        );
+
+        return Storage::disk($media->disk)->download($media->getPathRelativeToRoot(), $media->file_name);
+    }
+
+    public function downloadCollection(int|string $id, array|string $collection): void
+    {
+        abort(403);
+    }
+
+    public function prepareForMediaLibrary(string $name, ?int $modelId = null, ?string $modelType = null): void
+    {
+        abort(403);
+    }
+
+    public function saveFileUploadsToMediaLibrary(string $name, ?int $modelId = null, ?string $modelType = null): array
+    {
+        abort(403);
+    }
+
+    public function cancelEdit(): void
+    {
+        $this->editing = false;
+
+        if ($this->articleForm->id) {
+            // reload, otherwise the reading view shows the discarded text
+            $this->selectArticle($this->articleForm->id);
+
+            return;
+        }
+
+        $this->articleForm->reset();
+        $this->attachments->reset();
+        $this->canEdit = false;
+    }
+
     public function editArticle(?int $articleId = null): void
     {
-        $this->editing = true;
-
         if ($articleId) {
+            // selectArticle ends the edit mode, so it has to run first
             $this->selectArticle($articleId);
         }
+
+        $this->editing = true;
     }
 
     public function addRole(): void
@@ -376,10 +445,11 @@ class Knowledge extends Component
             return;
         }
 
+        // Only what the list shows. The texts of all versions would travel with every request.
         $this->versions = resolve_static(KnowledgeArticleVersion::class, 'query')
             ->where('knowledge_article_id', $this->articleForm->id)
             ->orderByDesc('version_number')
-            ->get()
+            ->get(['id', 'title', 'version_number', 'change_summary', 'created_at'])
             ->toArray();
     }
 
@@ -458,6 +528,9 @@ class Knowledge extends Component
                 ->checkPermission()
                 ->validate()
                 ->execute();
+
+            $this->scans = $this->scansOf($article->fresh());
+            $this->toast()->success(__('Scan uploaded.'))->send();
         } catch (UnauthorizedException|ValidationException $e) {
             exception_to_notifications($e, $this);
         } finally {
@@ -522,11 +595,22 @@ class Knowledge extends Component
             ->whereKey($articleId)->first();
 
         if (! $article) {
+            // A shared link to an article that is gone or not visible: say so. An article
+            // that is open stays open.
+            if ($this->articleForm->id !== $articleId) {
+                $this->selectedArticleId = $this->articleForm->id;
+                $this->toast()->warning(__('Article not found or not accessible.'))->send();
+            }
+
             return;
         }
 
+        $this->versions = [];
+        $this->comparisonVersions = [];
+        $this->scans = $this->scansOf($article);
         $this->selectedArticleId = $article->getKey();
-        $this->articleForm->fill($article);
+        // without the relations: the form only needs the fields of the article itself
+        $this->articleForm->fill($article->withoutRelations());
         $this->articleForm->categories = $article->categories->pluck('id')->toArray();
         $this->articleForm->tenants = $article->tenants->pluck('id')->toArray();
         $this->articleForm->visibility_mode = $article->visibility_mode ?? 'public';
@@ -570,6 +654,9 @@ class Knowledge extends Component
         $this->selectedDocPath = $relativePath;
         $this->articleForm->reset();
         $this->attachments->reset();
+        $this->scans = [];
+        $this->versions = [];
+        $this->comparisonVersions = [];
         $this->editing = false;
         $this->canEdit = false;
         $this->dispatch('knowledge-content-loaded');
@@ -660,12 +747,33 @@ class Knowledge extends Component
             ->first();
     }
 
+    /**
+     * @return array<int, array{id: int, file_name: string}>
+     */
+    protected function scansOf(KnowledgeArticle $article): array
+    {
+        return $article->getMedia('scans')
+            ->map(fn ($media): array => ['id' => $media->getKey(), 'file_name' => $media->file_name])
+            ->all();
+    }
+
+    /**
+     * The numbers in front of every folder and file name, e.g. "1/0" for "1-reading/0-index.md".
+     * They are the same in every language, the names are not.
+     */
+    protected function prefixPath(string $relativePath): string
+    {
+        return implode('/', array_map(
+            fn (string $segment): string => explode('-', pathinfo($segment, PATHINFO_FILENAME))[0],
+            explode('/', $relativePath)
+        ));
+    }
+
     protected function findFileInTree(array $tree, string $prefix): ?array
     {
         foreach ($tree as $item) {
             if (($item['type'] ?? '') === 'file') {
-                $currentPrefix = explode('-', pathinfo($item['relative_path'], PATHINFO_FILENAME))[0];
-                if ($currentPrefix === $prefix) {
+                if ($this->prefixPath($item['relative_path']) === $prefix) {
                     return $item;
                 }
             }
@@ -696,7 +804,7 @@ class Knowledge extends Component
                 return null;
             }
 
-            if (str_contains(mb_strtolower($item['name']), $search)) {
+            if (str_contains(mb_strtolower($item['name'].' '.($item['file_name'] ?? '')), $search)) {
                 return $item;
             }
 

@@ -3,11 +3,13 @@
     x-data="{
         versionA: null,
         versionB: null,
-        sidebarOpen: true,
+        sidebarOpen: @js(! $selectedArticleId && ! $selectedPackageDoc && ! $editing),
         isDesktop: window.matchMedia('(min-width: 768px)').matches
     }"
     x-init="window.matchMedia('(min-width: 768px)').addEventListener('change', e => isDesktop = e.matches)"
     x-on:knowledge-content-loaded.window="
+        versionA = null;
+        versionB = null;
         $nextTick(() => {
             const id = window.location.hash.slice(1);
             if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -24,7 +26,9 @@
         <div class="mb-4 flex items-center justify-between">
             <h2 class="text-lg font-semibold dark:text-gray-100">{{ __('Knowledge Base') }}</h2>
             <div class="flex gap-1">
-                <x-button icon="plus" color="primary" flat sm wire:click="newArticle" x-on:click="sidebarOpen = false" />
+                @if ($canCreate)
+                    <x-button icon="plus" color="primary" flat sm :title="__('New Article')" wire:click="newArticle" x-on:click="sidebarOpen = false" />
+                @endif
             </div>
         </div>
 
@@ -65,6 +69,7 @@
                     <div
                         class="cursor-pointer rounded px-2 py-1 text-sm hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 {{ $selectedArticleId === $article['id'] ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-400' : '' }}"
                         wire:click="selectArticle({{ $article['id'] }})"
+                        x-on:click="sidebarOpen = false"
                     >
                         @unless ($article['is_published'] ?? true)
                             <x-badge flat light color="amber" xs :text="__('Draft')" />
@@ -255,7 +260,7 @@
                 @endif
 
                 <div class="flex justify-end gap-2">
-                    <x-button :text="__('Cancel')" color="secondary" flat wire:click="$set('editing', false)" />
+                    <x-button :text="__('Cancel')" color="secondary" flat wire:click="cancelEdit" />
                     <x-button :text="__('Save')" color="primary" wire:click="saveArticle" />
                 </div>
             </div>
@@ -314,8 +319,26 @@
                         }
                     "
                 >
-                    {!! \TeamNiftyGmbH\NuxbeKnowledge\Support\HeadingAnchors::apply($articleForm->content ?? '') !!}
+                    {!! \TeamNiftyGmbH\NuxbeKnowledge\Support\HeadingAnchors::apply(\TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeHtml::sanitize($articleForm->content ?? '') ?? '') !!}
                 </div>
+
+                @if ($scans)
+                    <div class="mt-6 border-t pt-4 dark:border-gray-700">
+                        <h3 class="mb-2 text-sm font-medium text-gray-500 dark:text-gray-400">{{ __('Scans') }}</h3>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($scans as $scan)
+                                <a
+                                    href="{{ route('knowledge.media', ['media' => $scan['id'], 'filename' => $scan['file_name']]) }}"
+                                    target="_blank"
+                                    class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-700"
+                                >
+                                    <x-icon name="document" class="h-4 w-4 text-gray-400" />
+                                    {{ $scan['file_name'] }}
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
 
                 @if ($attachments->stagedFiles)
                     <div class="mt-6 border-t pt-4 dark:border-gray-700">
@@ -380,6 +403,9 @@
                         const link = $event.target.closest('a[data-doc-link]');
                         if (link) {
                             $event.preventDefault();
+                            // the section to jump to once the other page is loaded
+                            const section = link.getAttribute('href') || '';
+                            history.replaceState(history.state, '', section.startsWith('#') && section.length > 1 ? section : window.location.pathname + window.location.search);
                             $wire.selectPackageDoc('{{ $selectedPackageDoc['package'] }}', link.dataset.docLink);
                         }
                     "
@@ -467,7 +493,7 @@
                         @endif
                     </div>
                     <div class="prose max-w-none rounded border p-4 dark:prose-invert dark:border-gray-700">
-                        {!! $comparisonVersions['a']['content'] !!}
+                        {!! \TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeHtml::sanitize($comparisonVersions['a']['content']) !!}
                     </div>
                 </div>
                 <div class="w-px bg-gray-200 dark:bg-gray-700"></div>
@@ -479,7 +505,7 @@
                         @endif
                     </div>
                     <div class="prose max-w-none rounded border p-4 dark:prose-invert dark:border-gray-700">
-                        {!! $comparisonVersions['b']['content'] !!}
+                        {!! \TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeHtml::sanitize($comparisonVersions['b']['content']) !!}
                     </div>
                 </div>
             </div>

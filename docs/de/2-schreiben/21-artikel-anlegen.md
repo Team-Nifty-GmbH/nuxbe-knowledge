@@ -7,6 +7,7 @@
 2. Rechts öffnet sich das Formular mit folgenden Feldern:
    - **Titel**: der Titel des Artikels. Pflichtfeld.
    - **Kategorien**: eine oder mehrere Kategorien, in denen der Artikel erscheint. Ohne Kategorie steht der Artikel unterhalb der Kategorien in der Seitenleiste.
+   - **Mandanten**: für welche Mandanten der Artikel gilt, siehe [Sichtbarkeit und Rechte](../3-berechtigungen/32-sichtbarkeit.md). Leer heißt für alle.
    - **Inhalt**: der Text. Die Werkzeugleiste des Editors bietet unter anderem Fettschrift, Überschriften, Listen, Links und Tabellen.
    - **Dateianhänge**: Dateien, die Leser herunterladen können, siehe [Dateien und Bilder](24-dateien-und-bilder.md).
    - **Veröffentlicht**: ist eingeschaltet. Schalten Sie es aus, wird der Artikel als Entwurf gespeichert, siehe [Freigabe](23-freigabe.md).

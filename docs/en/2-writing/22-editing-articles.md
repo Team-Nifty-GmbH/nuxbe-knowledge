@@ -1,6 +1,6 @@
 # Editing an article
 
-You can edit an article if you are a Super Admin or have the **Edit** permission for it, see [Visibility and permissions](../3-permissions/32-visibility.md). Otherwise the **Edit** and **Delete** buttons are missing.
+You can edit an article if you are a Super Admin, created the article yourself or have the **Edit** permission for it, see [Visibility and permissions](../3-permissions/32-visibility.md). Otherwise the **Edit** and **Delete** buttons are missing.
 
 1. Open the article in the sidebar.
 2. Click **Edit**.

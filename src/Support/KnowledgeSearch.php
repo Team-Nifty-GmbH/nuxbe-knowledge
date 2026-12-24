@@ -45,17 +45,31 @@ class KnowledgeSearch
         // Meilisearch ranks (keyword + semantic via SearchSettings); the query()
         // callback enforces publish state and the ACL in SQL, so ranking can never
         // widen what a user is allowed to see.
-        // The limit is applied after hydration on purpose: publish state, source and
+        // The limit is applied after the filters on purpose: publish state, source and
         // the ACL are filtered in SQL, so capping the ranked index hits first would
-        // silently drop matches the filters would have kept.
-        return resolve_static(KnowledgeArticle::class, 'search', [$term])
-            ->query(fn ($query) => $query
-                ->unless($includeUnpublished, fn ($query) => $query->where('is_published', true))
-                ->when($sourceType, fn ($query) => $query->where('source_type', $sourceType))
-                ->visibleToUser($user)
-                ->with('categories:id,name'))
+        // silently drop matches the filters would have kept. Without take() the index
+        // answers with its page default of 20 hits, which drafts alone can use up.
+        $ranked = resolve_static(KnowledgeArticle::class, 'search', [$term])
+            ->take(1000)
+            ->keys();
+
+        $allowed = resolve_static(KnowledgeArticle::class, 'query')
+            ->whereKey($ranked)
+            ->unless($includeUnpublished, fn ($query) => $query->where('is_published', true))
+            ->when($sourceType, fn ($query) => $query->where('source_type', $sourceType))
+            ->visibleToUser($user)
+            ->pluck('id')
+            ->flip();
+
+        // Only the articles that are shown are loaded with their text
+        $ids = $ranked->filter(fn (int|string $id): bool => $allowed->has($id))->take($limit)->values();
+        $order = $ids->flip();
+
+        return resolve_static(KnowledgeArticle::class, 'query')
+            ->whereKey($ids)
+            ->with('categories:id,name')
             ->get()
-            ->take($limit)
+            ->sortBy(fn (KnowledgeArticle $article): int => $order->get($article->getKey()))
             ->map(function (KnowledgeArticle $article) use ($term): array {
                 $plainText = strip_tags($article->content ?? '');
 

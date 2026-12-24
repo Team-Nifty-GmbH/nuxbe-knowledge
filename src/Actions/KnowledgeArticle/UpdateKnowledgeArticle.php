@@ -3,13 +3,15 @@
 namespace TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle;
 
 use FluxErp\Actions\FluxAction;
+use FluxErp\Models\Tenant;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
-use League\HTMLToMarkdown\HtmlConverter;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\Concerns\ChecksArticleEditPermission;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticleVersion;
 use TeamNiftyGmbH\NuxbeKnowledge\Rulesets\KnowledgeArticle\UpdateKnowledgeArticleRuleset;
+use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeHtml;
+use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeMarkdown;
 
 class UpdateKnowledgeArticle extends FluxAction
 {
@@ -38,8 +40,10 @@ class UpdateKnowledgeArticle extends FluxAction
 
     public function performAction(): KnowledgeArticle
     {
+        // The row lock makes two saves of one article wait for each other, so each gets its own version number
         $article = resolve_static(KnowledgeArticle::class, 'query')
             ->whereKey($this->getData('id'))
+            ->lockForUpdate()
             ->first();
 
         $changeSummary = Arr::pull($this->data, 'change_summary');
@@ -49,9 +53,18 @@ class UpdateKnowledgeArticle extends FluxAction
         $users = Arr::pull($this->data, 'users');
         $visibilityMode = Arr::pull($this->data, 'visibility_mode');
 
-        if (! empty($this->data['content'])) {
-            $converter = new HtmlConverter;
-            $this->data['content_markdown'] = $converter->convert($this->data['content']);
+        if (filled($this->data['content'] ?? null)) {
+            // Nothing back means the filter gave up, and saving that would empty the article
+            $this->data['content'] = KnowledgeHtml::sanitize($this->data['content'])
+                ?? throw ValidationException::withMessages([
+                    'content' => [__('This text cannot be saved, a part of it is too large.')],
+                ]);
+        }
+
+        if (array_key_exists('content', $this->data)) {
+            $this->data['content_markdown'] = blank($this->data['content'])
+                ? null
+                : KnowledgeMarkdown::fromHtml($this->data['content']);
         }
 
         $article->fill($this->data);
@@ -67,7 +80,14 @@ class UpdateKnowledgeArticle extends FluxAction
         }
 
         if (is_array($tenants)) {
-            $article->tenants()->sync($tenants);
+            // A user bound to tenants only gets their own to choose from. The others stay as they are.
+            $hidden = $article->tenants()
+                ->newPivotQuery()
+                ->pluck('tenant_id')
+                ->diff(resolve_static(Tenant::class, 'query')->pluck('id'))
+                ->all();
+
+            $article->tenants()->sync(array_merge($tenants, $hidden));
         }
 
         if (is_array($roles)) {
@@ -90,14 +110,20 @@ class UpdateKnowledgeArticle extends FluxAction
             ->where('knowledge_article_id', $article->getKey())
             ->max('version_number') ?? 0;
 
-        app(KnowledgeArticleVersion::class, ['attributes' => [
+        $version = app(KnowledgeArticleVersion::class, ['attributes' => [
             'knowledge_article_id' => $article->getKey(),
             'title' => $article->title,
             'content' => $article->content ?? '',
             'content_markdown' => $article->content_markdown,
             'version_number' => $lastVersion + 1,
             'change_summary' => $changeSummary,
-        ]])->save();
+        ]]);
+
+        // Saving in another language moved the text into the translations of the article and
+        // put the base text back on it. The version keeps the same split, otherwise restoring
+        // it in the default language would replace the base text with the other language.
+        $version->translations = $article->translations;
+        $version->save();
 
         return $article->withoutRelations()->fresh();
     }

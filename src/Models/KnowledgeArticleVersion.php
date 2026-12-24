@@ -2,6 +2,7 @@
 
 namespace TeamNiftyGmbH\NuxbeKnowledge\Models;
 
+use FluxErp\Contracts\ExcludedFromSearch;
 use FluxErp\Models\FluxModel;
 use FluxErp\Traits\Model\HasAttributeTranslations;
 use FluxErp\Traits\Model\HasPackageFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use TeamNiftyGmbH\NuxbeKnowledge\Database\Factories\KnowledgeArticleVersionFactory;
 
-class KnowledgeArticleVersion extends FluxModel
+class KnowledgeArticleVersion extends FluxModel implements ExcludedFromSearch
 {
     use HasAttributeTranslations, HasPackageFactory, HasUserModification, HasUuid;
 

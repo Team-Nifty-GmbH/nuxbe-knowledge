@@ -6,7 +6,9 @@
     <div class="flex cursor-pointer items-center gap-1 rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-700" x-on:click="open = !open">
         <x-icon name="chevron-right" class="{{ $depth === 0 ? 'h-4 w-4' : 'h-3 w-3' }} transition-transform" x-bind:class="open && 'rotate-90'" />
         <span class="flex-1 text-sm {{ $depth === 0 ? 'font-medium dark:text-gray-200' : 'dark:text-gray-300' }}">{{ $category['name'] }}</span>
-        <x-button icon="plus" color="gray" flat xs wire:click.stop="newArticle({{ $category['id'] }})" x-on:click="sidebarOpen = false" />
+        @if ($canCreate)
+            <x-button icon="plus" color="gray" flat xs :title="__('New Article')" wire:click.stop="newArticle({{ $category['id'] }})" x-on:click="sidebarOpen = false" />
+        @endif
     </div>
     <div x-show="open" x-cloak class="{{ $depth === 0 ? 'ml-5' : 'ml-4' }} space-y-0.5">
         @foreach ($category['articles'] ?? [] as $article)

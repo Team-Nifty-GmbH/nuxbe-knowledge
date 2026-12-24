@@ -249,7 +249,7 @@ test('searchDocs finds files by content', function (): void {
         ->and($results[0]['type'])->toBe('doc')
         ->and($results[0]['package'])->toBe('test-package')
         ->and($results[0]['path'])->toBe('guides/advanced.md')
-        ->and($results[0]['title'])->toBe('Advanced')
+        ->and($results[0]['title'])->toBe('Advanced Guide')
         ->and($results[0]['breadcrumb'])->toBe('Test Docs › Guides')
         ->and($results[0]['snippet'])->toContain('<mark>content here</mark>');
 });
@@ -339,4 +339,17 @@ test('searchDocs keeps word matches next to an exact phrase hit', function (): v
     $paths = array_column($manager->searchDocs('Kasse mit', null), 'path');
 
     expect($paths)->toBe(['2-tagesabschluss.md', '1-produktsortierung.md']);
+});
+
+test('a manual page is listed under its first heading, not its file name', function (): void {
+    $directory = sys_get_temp_dir().'/knowledge-titles-'.getmypid();
+    @mkdir($directory);
+    file_put_contents($directory.'/1-zahlungslaeufe.md', "# Zahlungsläufe\n\nText");
+    file_put_contents($directory.'/2-no-heading.md', 'Text only');
+
+    $manager = new KnowledgeManager;
+    $manager->registerDocs(package: 'titles', path: $directory, label: 'Titles');
+
+    expect(array_column($manager->getDocsTree('titles'), 'name'))
+        ->toBe(['Zahlungsläufe', 'No Heading']);
 });

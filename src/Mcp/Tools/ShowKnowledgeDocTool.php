@@ -48,7 +48,15 @@ class ShowKnowledgeDocTool extends Tool
         return Response::json([
             'package' => $validated['package'],
             'path' => $validated['path'],
-            'content_markdown' => trim((new HtmlConverter(['strip_tags' => true]))->convert($html)),
+            'content_markdown' => trim((new HtmlConverter(['strip_tags' => true]))->convert(
+                // the anchor links behind headings are for readers in the browser
+                // and a link to another page keeps that page only in an attribute the browser reads
+                preg_replace(
+                    ['/<a\b[^>]*data-heading-anchor[^>]*>.*?<\/a>/s', '/href="(#[^"]*)?" data-doc-link="([^"]+)"/'],
+                    ['', 'href="$2$1"'],
+                    $html
+                )
+            )),
         ]);
     }
 

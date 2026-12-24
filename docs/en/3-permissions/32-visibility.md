@@ -13,7 +13,7 @@ Below the box a sentence describes the selected mode once more.
 ## Adding roles and users
 
 1. Open the article and click **Edit**.
-2. Under **Visibility Mode** pick **Whitelist** or **Blacklist**. **Role Assignments** and **User Assignments** appear below.
+2. Under **Visibility Mode** pick the entry you want. **Role Assignments** and **User Assignments** are listed below, for every mode.
 3. Click **Add Role** and pick the role. Add users the same way with **Add User**.
 4. Next to it, pick the **Permission**:
    - **Read**: sees the article.
@@ -23,7 +23,7 @@ Below the box a sentence describes the selected mode once more.
 
 ![Visibility box with Whitelist, role Verwaltung and permission Edit](../screenshots/23-visibility.jpg)
 
-> **Note:** Apart from Super Admins, only these assignments with the **Edit** permission decide who may edit an article. A public article without assignments can only be changed by Super Admins, not even by its author.
+> **Note:** Super Admins, the author and everyone entered here with the **Edit** permission may edit an article. The user also needs the general permission to change knowledge articles. Without it the buttons do not appear despite the assignment. A locked article cannot be changed by anyone.
 
 > **Note:** A whitelist without any roles or users restricts nothing, the article is then visible to everyone.
 

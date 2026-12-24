@@ -4,10 +4,12 @@ namespace TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle;
 
 use FluxErp\Actions\FluxAction;
 use Illuminate\Support\Arr;
-use League\HTMLToMarkdown\HtmlConverter;
+use Illuminate\Validation\ValidationException;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticleVersion;
 use TeamNiftyGmbH\NuxbeKnowledge\Rulesets\KnowledgeArticle\CreateKnowledgeArticleRuleset;
+use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeHtml;
+use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeMarkdown;
 
 class CreateKnowledgeArticle extends FluxAction
 {
@@ -30,9 +32,16 @@ class CreateKnowledgeArticle extends FluxAction
         $users = Arr::pull($this->data, 'users');
         $visibilityMode = Arr::pull($this->data, 'visibility_mode');
 
+        if (filled($this->data['content'] ?? null)) {
+            // Nothing back means the filter gave up, and saving that would empty the article
+            $this->data['content'] = KnowledgeHtml::sanitize($this->data['content'])
+                ?? throw ValidationException::withMessages([
+                    'content' => [__('This text cannot be saved, a part of it is too large.')],
+                ]);
+        }
+
         if (! empty($this->data['content'])) {
-            $converter = new HtmlConverter;
-            $this->data['content_markdown'] = $converter->convert($this->data['content']);
+            $this->data['content_markdown'] = KnowledgeMarkdown::fromHtml($this->data['content']);
         }
 
         $article = app(KnowledgeArticle::class, ['attributes' => $this->data]);

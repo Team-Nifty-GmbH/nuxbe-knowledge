@@ -37,7 +37,7 @@ class HeadingAnchors
                 return '<h'.$level.$attributes.' id="'.$slug.'">'.$inner.static::anchorLink($slug).'</h'.$level.'>';
             },
             $html
-        );
+        ) ?? $html;
     }
 
     protected static function anchorLink(string $slug): string

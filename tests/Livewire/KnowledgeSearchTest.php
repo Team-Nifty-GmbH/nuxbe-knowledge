@@ -45,7 +45,7 @@ test('sidebar search filters package doc trees by file name', function (): void 
             : [$item['name']];
     })->all();
 
-    expect($names)->toBe(['Advanced']);
+    expect($names)->toBe(['Advanced Guide']);
 });
 
 test('clearing the sidebar search restores all entries', function (): void {

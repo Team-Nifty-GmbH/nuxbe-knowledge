@@ -13,7 +13,7 @@ Unter dem Kasten steht jeweils ein Satz, der den gewählten Modus noch einmal be
 ## Rollen und Benutzer eintragen
 
 1. Öffnen Sie den Artikel und klicken Sie auf **Bearbeiten**.
-2. Wählen Sie unter **Sichtbarkeitsmodus** den Eintrag **Whitelist** oder **Blacklist**. Darunter erscheinen **Rollenzuweisungen** und **Benutzerzuweisungen**.
+2. Wählen Sie unter **Sichtbarkeitsmodus** den gewünschten Eintrag. Darunter stehen **Rollenzuweisungen** und **Benutzerzuweisungen**, bei jedem Modus.
 3. Klicken Sie auf **Rolle hinzufügen** und wählen Sie die Rolle. Benutzer tragen Sie genauso über **Benutzer hinzufügen** ein.
 4. Wählen Sie rechts daneben die **Berechtigung**:
    - **Lesen**: sieht den Artikel.
@@ -23,7 +23,7 @@ Unter dem Kasten steht jeweils ein Satz, der den gewählten Modus noch einmal be
 
 ![Kasten Sichtbarkeit mit Whitelist, Rolle Verwaltung und Berechtigung Bearbeiten](../screenshots/23-sichtbarkeit.jpg)
 
-> **Hinweis:** Wer einen Artikel außer den Super Admins bearbeiten darf, ergibt sich nur aus diesen Zuweisungen mit der Berechtigung **Bearbeiten**. Ein öffentlicher Artikel ohne Zuweisungen lässt sich nur von Super Admins ändern, auch vom Verfasser nicht.
+> **Hinweis:** Einen Artikel bearbeiten dürfen Super Admins, der Verfasser und wer hier mit der Berechtigung **Bearbeiten** eingetragen ist. Dazu braucht der Benutzer das allgemeine Recht, Wissensartikel zu ändern. Fehlt es, erscheinen die Schaltflächen trotz Zuweisung nicht. Ein gesperrter Artikel lässt sich von niemandem ändern.
 
 > **Hinweis:** Eine Whitelist ohne eingetragene Rollen und Benutzer schränkt nichts ein, der Artikel ist dann für alle sichtbar.
 
