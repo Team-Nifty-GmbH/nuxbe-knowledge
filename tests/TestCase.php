@@ -4,6 +4,7 @@ namespace TeamNiftyGmbH\NuxbeKnowledge\Tests;
 
 use Barryvdh\DomPDF\ServiceProvider;
 use FluxErp\FluxServiceProvider;
+use FluxErp\Settings\SecuritySettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
@@ -51,6 +52,14 @@ abstract class TestCase extends BaseTestCase
             McpServiceProvider::class,
             NuxbeKnowledgeServiceProvider::class,
         ];
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The schema dump of the CI holds no settings rows, and every page asks for these.
+        SecuritySettings::fake(['force_two_factor' => false, 'magic_login_links_enabled' => true]);
     }
 
     protected function defineEnvironment($app): void
