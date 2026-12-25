@@ -28,6 +28,7 @@ use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle
 use TeamNiftyGmbH\NuxbeKnowledge\Livewire\Forms\KnowledgeArticleForm;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticleVersion;
+use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeHtml;
 use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeManager;
 
 class Knowledge extends Component
@@ -129,6 +130,9 @@ class Knowledge extends Component
                 ->orderBy('name')
                 ->get(['id', 'name'])
                 ->toArray(),
+            'articleHtml' => ! $this->editing && $this->selectedArticleId && ($article = $this->openArticle())
+                ? KnowledgeHtml::forReading($article)
+                : '',
         ]);
     }
 
@@ -153,10 +157,10 @@ class Knowledge extends Component
             return;
         }
 
+        $this->startEditing();
         $this->articleForm->title = $version->title;
         $this->articleForm->content = $version->content;
         $this->articleForm->change_summary = __('Restored from version :version', ['version' => $version->version_number]);
-        $this->editing = true;
     }
 
     public function switchLanguage(): void
@@ -167,7 +171,9 @@ class Knowledge extends Component
             $editing = $this->editing;
             $this->selectArticle($this->selectedArticleId);
             // Translating means switching the language while the editor is open
-            $this->editing = $editing && $this->canEdit;
+            if ($editing && $this->canEdit) {
+                $this->startEditing();
+            }
         }
 
         $this->loadPackageDocs();
@@ -264,7 +270,7 @@ class Knowledge extends Component
             $this->selectArticle($articleId);
         }
 
-        $this->editing = true;
+        $this->startEditing();
     }
 
     public function addRole(): void
@@ -611,6 +617,8 @@ class Knowledge extends Component
         $this->selectedArticleId = $article->getKey();
         // without the relations: the form only needs the fields of the article itself
         $this->articleForm->fill($article->withoutRelations());
+        // Pasted images make a text many megabytes large, so it only joins the page state for editing
+        $this->articleForm->dropContent();
         $this->articleForm->categories = $article->categories->pluck('id')->toArray();
         $this->articleForm->tenants = $article->tenants->pluck('id')->toArray();
         $this->articleForm->visibility_mode = $article->visibility_mode ?? 'public';
@@ -724,6 +732,28 @@ class Knowledge extends Component
             ->filter()
             ->values()
             ->all();
+    }
+
+    protected function openArticle(): ?KnowledgeArticle
+    {
+        if (! $this->articleForm->id) {
+            return null;
+        }
+
+        return resolve_static(KnowledgeArticle::class, 'query')
+            ->visibleToUser(Auth::user())
+            ->draftsOnlyForEditors(Auth::user(), $this->canManageDrafts)
+            ->whereKey($this->articleForm->id)
+            ->first();
+    }
+
+    protected function startEditing(): void
+    {
+        if ($article = $this->openArticle()) {
+            $this->articleForm->loadContent($article->content);
+        }
+
+        $this->editing = true;
     }
 
     protected function ensureSuperAdmin(): void

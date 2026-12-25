@@ -319,7 +319,7 @@
                         }
                     "
                 >
-                    {!! \TeamNiftyGmbH\NuxbeKnowledge\Support\HeadingAnchors::apply(\TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeHtml::sanitize($articleForm->content ?? '') ?? '') !!}
+                    {!! $articleHtml !!}
                 </div>
 
                 @if ($scans)

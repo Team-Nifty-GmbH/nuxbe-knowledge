@@ -80,7 +80,8 @@ test('versions of an article the user may not see can not be compared or restore
         ->assertSet('comparisonVersions', [])
         ->call('restoreVersion', $secret->getKey())
         ->assertSet('articleForm.title', 'Offen')
-        ->assertSet('articleForm.content', $visible->content);
+        ->assertSet('articleForm.content', null)
+        ->assertDontSeeHtml('geheimer Inhalt');
 });
 
 test('versions of the selected article can be compared and restored', function (): void {
