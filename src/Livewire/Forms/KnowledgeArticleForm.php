@@ -7,6 +7,7 @@ use FluxErp\Support\Livewire\Attributes\ExcludeFromActionData;
 use Livewire\Attributes\Locked;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\CreateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
+use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeHtml;
 
 class KnowledgeArticleForm extends FluxForm
 {
@@ -70,6 +71,19 @@ class KnowledgeArticleForm extends FluxForm
         $this->content = $content;
         $this->contentLoaded = true;
         $this->loadedData['content'] = $content;
+    }
+
+    /**
+     * A save that fails leaves the stored text in the form, and the editor drops images that sit in the text.
+     */
+    public function linkImages(): void
+    {
+        $content = $this->content;
+        $this->content = KnowledgeHtml::linkImages($content, $this->id);
+
+        if (($this->loadedData['content'] ?? null) === $content) {
+            $this->loadedData['content'] = $this->content;
+        }
     }
 
     public function modalName(): string

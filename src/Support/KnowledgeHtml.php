@@ -51,7 +51,7 @@ class KnowledgeHtml
     public static function linkImages(?string $html, int $articleId): ?string
     {
         return is_null($html) ? null : preg_replace_callback(
-            '~(?<=\ssrc=")'.static::IMAGE_DATA.'(?=")~i',
+            '~(?<=\ssrc=["\'])'.static::IMAGE_DATA.'(?=["\'])~i',
             fn (array $match): string => route(
                 'knowledge.embedded-image',
                 ['article' => $articleId, 'hash' => static::imageHash($match[0])],
@@ -66,7 +66,7 @@ class KnowledgeHtml
      */
     public static function embedLinkedImages(string $html, int $articleId, iterable $sources): string
     {
-        $link = '~(?<=\ssrc=")(?:https?://[^/"]+)?/knowledge/articles/'.$articleId.'/images/([a-f0-9]{32})(?=")~';
+        $link = '~(?<=\ssrc=["\'])(?:https?://[^/"\']+)?/knowledge/articles/'.$articleId.'/images/([a-f0-9]{32})(?=["\'])~';
 
         if (! preg_match_all($link, $html, $links)) {
             return $html;

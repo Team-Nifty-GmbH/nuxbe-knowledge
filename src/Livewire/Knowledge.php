@@ -123,6 +123,13 @@ class Knowledge extends Component
         }
     }
 
+    public function dehydrate(): void
+    {
+        if ($this->editing && $this->articleForm->id) {
+            $this->articleForm->linkImages();
+        }
+    }
+
     public function render(): View
     {
         return view('nuxbe-knowledge::livewire.knowledge', [
@@ -159,7 +166,7 @@ class Knowledge extends Component
 
         $this->startEditing();
         $this->articleForm->title = $version->title;
-        $this->articleForm->content = KnowledgeHtml::linkImages($version->content, $this->articleForm->id);
+        $this->articleForm->content = $version->content;
         $this->articleForm->change_summary = __('Restored from version :version', ['version' => $version->version_number]);
     }
 
@@ -753,7 +760,7 @@ class Knowledge extends Component
     protected function startEditing(): void
     {
         if ($article = $this->openArticle()) {
-            $this->articleForm->loadContent(KnowledgeHtml::linkImages($article->content, $article->getKey()));
+            $this->articleForm->loadContent($article->content);
         }
 
         $this->editing = true;

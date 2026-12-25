@@ -133,6 +133,28 @@ test('the editor gets links instead of embedded images and saving puts the image
     expect($this->article->fresh()->content)->toBeNull();
 });
 
+test('a save that fails keeps embedded images out of the editor', function (): void {
+    $content = "<p>Text</p><img src='data:image/png;base64,".base64_encode(random_bytes(3000))."' />";
+    ($this->setContent)($content);
+
+    $component = Livewire::actingAs($this->user)
+        ->test(Knowledge::class)
+        ->call('editArticle', $this->article->getKey())
+        ->set('articleForm.title', null)
+        ->call('saveArticle')
+        ->assertSet('editing', true);
+
+    $edited = $component->get('articleForm.content');
+    expect($edited)->toContain('/images/')
+        ->and(json_encode($component->snapshot))->not->toContain('data:image');
+
+    $component->set('articleForm.title', 'Title')
+        ->set('articleForm.content', str_replace('Text', 'Changed', $edited))
+        ->call('saveArticle');
+
+    expect($this->article->fresh()->content)->toBe(str_replace(['Text', "'"], ['Changed', '"'], $content));
+});
+
 test('restoring a version brings back an image the article has lost', function (): void {
     $content = '<p>Old</p><img src="data:image/png;base64,'.base64_encode(random_bytes(3000)).'" />';
     $this->actingAs($this->user);
