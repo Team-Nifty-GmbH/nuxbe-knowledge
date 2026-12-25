@@ -66,8 +66,9 @@
         @if (count($uncategorizedArticles))
             <div class="mt-2 space-y-0.5">
                 @foreach ($uncategorizedArticles as $article)
-                    <div
-                        class="cursor-pointer rounded px-2 py-1 text-sm hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 {{ $selectedArticleId === $article['id'] ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-400' : '' }}"
+                    <button
+                        type="button"
+                        class="block w-full cursor-pointer rounded px-2 py-1 text-left text-sm hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 {{ $selectedArticleId === $article['id'] ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-400' : '' }}"
                         wire:click="selectArticle({{ $article['id'] }})"
                         x-on:click="sidebarOpen = false"
                     >
@@ -75,7 +76,7 @@
                             <x-badge flat light color="amber" xs :text="__('Draft')" />
                         @endunless
                         {{ $article['title'] }}
-                    </div>
+                    </button>
                 @endforeach
             </div>
         @endif
@@ -88,11 +89,13 @@
                 x-init="$watch('$wire.search', value => { if (value.length > 0) open = true })"
             >
                 <div class="flex cursor-pointer items-center gap-1 rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-700" x-on:click="open = !open">
-                    <x-icon name="chevron-right" class="h-4 w-4 transition-transform" x-bind:class="open && 'rotate-90'" />
-                    <x-icon name="lock-closed" class="h-3 w-3 text-gray-400" />
-                    <span class="flex-1 text-sm font-medium dark:text-gray-200">{{ $config['label'] }}</span>
+                    <button type="button" class="flex flex-1 cursor-pointer items-center gap-1 text-left" x-bind:aria-expanded="open">
+                        <x-icon name="chevron-right" class="h-4 w-4 transition-transform" x-bind:class="open && 'rotate-90'" />
+                        <x-icon name="lock-closed" class="h-3 w-3 text-gray-400" />
+                        <span class="flex-1 text-sm font-medium dark:text-gray-200">{{ $config['label'] }}</span>
+                    </button>
                     @if (auth()->user()?->hasRole('Super Admin'))
-                        <x-button icon="cog-6-tooth" color="gray" flat xs wire:click.stop="openPackageSettings('{{ $package }}')" x-on:click.stop="$tsui.open.modal('package-settings-modal')" />
+                        <x-button icon="cog-6-tooth" color="gray" flat xs :title="__('Package Settings')" wire:click.stop="openPackageSettings('{{ $package }}')" x-on:click.stop="$tsui.open.modal('package-settings-modal')" />
                     @endif
                 </div>
 
@@ -119,7 +122,7 @@
             <div class="space-y-4">
                 @if ($articleForm->id)
                     <div class="flex items-center justify-between">
-                        <x-button icon="arrow-left" color="gray" flat sm x-show="!isDesktop" x-on:click="sidebarOpen = true" />
+                        <x-button icon="arrow-left" color="gray" flat sm :title="__('Show navigation')" x-show="!isDesktop" x-on:click="sidebarOpen = true" />
                         <div class="w-48">
                             <x-select.styled
                                 wire:model="languageId"
@@ -131,7 +134,7 @@
                         </div>
                     </div>
                 @else
-                    <x-button icon="arrow-left" color="gray" flat sm x-show="!isDesktop" x-on:click="sidebarOpen = true" />
+                    <x-button icon="arrow-left" color="gray" flat sm :title="__('Show navigation')" x-show="!isDesktop" x-on:click="sidebarOpen = true" />
                 @endif
 
                 <x-input wire:model="articleForm.title" :label="__('Title')" />
@@ -210,7 +213,7 @@
                                         select="label:label|value:value"
                                     />
                                 </div>
-                                <x-button icon="trash" color="red" flat wire:click="removeRole({{ $index }})" />
+                                <x-button icon="trash" color="red" flat :title="__('Remove role')" wire:click="removeRole({{ $index }})" />
                             </div>
                         @endforeach
 
@@ -241,7 +244,7 @@
                                         select="label:label|value:value"
                                     />
                                 </div>
-                                <x-button icon="trash" color="red" flat wire:click="removeUser({{ $index }})" />
+                                <x-button icon="trash" color="red" flat :title="__('Remove user')" wire:click="removeUser({{ $index }})" />
                             </div>
                         @endforeach
 
@@ -269,7 +272,7 @@
             <div>
                 <div class="mb-4 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
-                        <x-button icon="arrow-left" color="gray" flat sm x-show="!isDesktop" x-on:click="sidebarOpen = true" />
+                        <x-button icon="arrow-left" color="gray" flat sm :title="__('Show navigation')" x-show="!isDesktop" x-on:click="sidebarOpen = true" />
                         <h1 class="text-2xl font-bold dark:text-gray-100">{{ $articleForm->title }}</h1>
                     </div>
                     <div class="flex items-center gap-2">
@@ -372,7 +375,7 @@
             <div>
                 <div class="mb-4 flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <x-button icon="arrow-left" color="gray" flat sm x-show="!isDesktop" x-on:click="sidebarOpen = true" />
+                        <x-button icon="arrow-left" color="gray" flat sm :title="__('Show navigation')" x-show="!isDesktop" x-on:click="sidebarOpen = true" />
                         <x-badge color="gray" :text="$selectedPackageDoc['label']" />
                         <x-icon name="lock-closed" class="h-4 w-4 text-gray-400" />
                     </div>
@@ -417,7 +420,7 @@
         @else
             {{-- Empty State --}}
             <div class="flex h-full flex-col text-gray-400 dark:text-gray-500">
-                <x-button icon="arrow-left" color="gray" flat sm class="self-start" x-show="!isDesktop" x-on:click="sidebarOpen = true" />
+                <x-button icon="arrow-left" color="gray" flat sm :title="__('Show navigation')" class="self-start" x-show="!isDesktop" x-on:click="sidebarOpen = true" />
                 <div class="flex flex-1 items-center justify-center">
                     <div class="text-center">
                         <x-icon name="book-open" class="mx-auto h-12 w-12" />
@@ -555,7 +558,7 @@
                                     :request="['url' => route('search', \FluxErp\Models\Role::class), 'method' => 'POST']"
                                 />
                             </div>
-                            <x-button icon="trash" color="red" flat wire:click="removePackageRole({{ $index }})" />
+                            <x-button icon="trash" color="red" flat :title="__('Remove role')" wire:click="removePackageRole({{ $index }})" />
                         </div>
                     @endforeach
                 </div>
@@ -578,7 +581,7 @@
                                     :request="['url' => route('search', \FluxErp\Models\User::class), 'method' => 'POST']"
                                 />
                             </div>
-                            <x-button icon="trash" color="red" flat wire:click="removePackageUser({{ $index }})" />
+                            <x-button icon="trash" color="red" flat :title="__('Remove user')" wire:click="removePackageUser({{ $index }})" />
                         </div>
                     @endforeach
                 </div>

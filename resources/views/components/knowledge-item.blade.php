@@ -7,13 +7,14 @@
 
 @foreach ($items as $item)
     @if (($item['type'] ?? '') === 'file')
-        <div
-            class="{{ $selectedPackageDoc && $selectedPackageDoc['package'] === $package && $selectedPackageDoc['path'] === $item['relative_path'] ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-400' : '' }} cursor-pointer rounded px-2 py-1 text-sm hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+        <button
+            type="button"
+            class="{{ $selectedPackageDoc && $selectedPackageDoc['package'] === $package && $selectedPackageDoc['path'] === $item['relative_path'] ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/20 dark:text-primary-400' : '' }} block w-full cursor-pointer rounded px-2 py-1 text-left text-sm hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
             wire:click="selectPackageDoc('{{ $package }}', '{{ $item['relative_path'] }}')"
             x-on:click="sidebarOpen = false"
         >
             {{ $item['name'] }}
-        </div>
+        </button>
     @elseif (($item['type'] ?? '') === 'directory')
         <div
             x-data="{ subOpen: @js($isSearching) }"
@@ -28,14 +29,20 @@
                 class="flex cursor-pointer items-center gap-1 rounded px-2 py-1 hover:bg-gray-100 dark:hover:bg-gray-700"
                 x-on:click="subOpen = !subOpen"
             >
-                <x-icon
-                    name="chevron-right"
-                    class="h-3 w-3 transition-transform"
-                    x-bind:class="subOpen && 'rotate-90'"
-                />
-                <span class="text-sm dark:text-gray-300">
-                    {{ $item['name'] }}
-                </span>
+                <button
+                    type="button"
+                    class="flex flex-1 cursor-pointer items-center gap-1 text-left"
+                    x-bind:aria-expanded="subOpen"
+                >
+                    <x-icon
+                        name="chevron-right"
+                        class="h-3 w-3 transition-transform"
+                        x-bind:class="subOpen && 'rotate-90'"
+                    />
+                    <span class="text-sm dark:text-gray-300">
+                        {{ $item['name'] }}
+                    </span>
+                </button>
             </div>
 
             <div
