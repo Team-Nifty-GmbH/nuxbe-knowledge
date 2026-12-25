@@ -4,6 +4,7 @@ use FluxErp\Http\Middleware\TrackVisits;
 use FluxErp\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +13,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Livewire\Knowledge;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
+use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeHtml;
 use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeManager;
 use TeamNiftyGmbH\NuxbeKnowledge\Support\KnowledgeSearch;
 
@@ -42,6 +44,29 @@ Route::middleware(['web', 'auth:web', '2fa.setup'])->group(function (): void {
 
         return $response;
     })->name('knowledge.media');
+
+    // An image that sits in the text itself instead of the media library
+    Route::get('/knowledge/articles/{article}/images/{hash}', function (int $article, string $hash): Response {
+        $user = Auth::user();
+
+        $image = KnowledgeHtml::embeddedImage(
+            resolve_static(KnowledgeArticle::class, 'query')
+                ->visibleToUser($user)
+                ->draftsOnlyForEditors($user, UpdateKnowledgeArticle::canPerformAction(false))
+                ->whereKey($article)
+                ->first(['id', 'content'])
+                ?->content,
+            $hash
+        );
+
+        abort_unless((bool) $image, 404);
+
+        return response($image['content'], 200, [
+            'Content-Type' => $image['mime_type'],
+            'Cache-Control' => 'private, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    })->whereNumber('article')->name('knowledge.embedded-image');
 });
 
 Route::middleware(['web', 'auth:web', '2fa.setup', 'permission'])->group(function (): void {
