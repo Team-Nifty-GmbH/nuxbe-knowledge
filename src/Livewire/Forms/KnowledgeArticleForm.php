@@ -78,11 +78,11 @@ class KnowledgeArticleForm extends FluxForm
      */
     public function linkImages(): void
     {
-        $content = $this->content;
-        $this->content = KnowledgeHtml::linkImages($content, $this->id);
+        $this->content = KnowledgeHtml::linkImages($this->content, $this->id);
 
-        if (($this->loadedData['content'] ?? null) === $content) {
-            $this->loadedData['content'] = $this->content;
+        // Linked the same way, so an untouched text still counts as untouched
+        if (isset($this->loadedData['content'])) {
+            $this->loadedData['content'] = KnowledgeHtml::linkImages($this->loadedData['content'], $this->id);
         }
     }
 
