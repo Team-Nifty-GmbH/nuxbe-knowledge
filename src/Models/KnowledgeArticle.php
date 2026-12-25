@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\MediaCollections\File;
+use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Database\Factories\KnowledgeArticleFactory;
 
 class KnowledgeArticle extends FluxModel implements ExcludedFromSearch, HasMedia
@@ -94,6 +95,20 @@ class KnowledgeArticle extends FluxModel implements ExcludedFromSearch, HasMedia
                     || str_starts_with($file->mimeType, 'image/');
             })
             ->useDisk('local');
+    }
+
+    /**
+     * Whoever may read the article may read its files, same as the route knowledge.media.
+     */
+    public function allowsMediaAccess(): bool
+    {
+        $user = auth()->user();
+
+        return resolve_static(static::class, 'query')
+            ->visibleToUser($user)
+            ->draftsOnlyForEditors($user, resolve_static(UpdateKnowledgeArticle::class, 'canPerformAction', [false]))
+            ->whereKey($this->getKey())
+            ->exists();
     }
 
     public function storesMediaPrivately(): bool
