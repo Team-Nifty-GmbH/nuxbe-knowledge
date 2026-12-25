@@ -14,6 +14,8 @@ Die Seite ist in zwei Bereiche aufgeteilt:
 1. Klicken Sie auf den Pfeil vor einer Kategorie, um sie aufzuklappen. Unterkategorien klappen Sie genauso auf.
 2. Klicken Sie auf den Titel eines Artikels. Er erscheint rechts im Inhaltsbereich.
 
+Ohne Maus: Mit der Tabulatortaste springen Sie von Zeile zu Zeile, mit Enter oder der Leertaste klappen Sie eine Kategorie auf oder öffnen einen Artikel. Das gilt auch für die Handbücher der Module.
+
 Über dem Text stehen das Sprachfeld und die Schaltflächen, die Ihnen für diesen Artikel zur Verfügung stehen. **Versionshistorie** sehen alle Leser. **Scan hochladen**, **Bearbeiten** und **Löschen** erscheinen nur, wenn Sie den Artikel bearbeiten dürfen.
 
 ![Kopfzeile eines Artikels mit Sprachfeld und den Schaltflächen Scan hochladen, Bearbeiten, Versionshistorie und Löschen](../screenshots/02-artikel-ansicht.jpg)

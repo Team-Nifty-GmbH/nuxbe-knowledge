@@ -14,6 +14,8 @@ The page is divided into two areas:
 1. Click the arrow in front of a category to expand it. Subcategories expand the same way.
 2. Click an article title. It appears in the content area on the right.
 
+Without a mouse: the Tab key moves from row to row, Enter or the space bar expands a category or opens an article. The same goes for the module manuals.
+
 Above the text you find the language field and the buttons available to you for this article. Every reader sees **Version History**. **Upload Scan**, **Edit** and **Delete** only appear if you may edit the article.
 
 ![Article header with language field and the buttons Upload Scan, Edit, Version History and Delete](../screenshots/02-article-view.jpg)

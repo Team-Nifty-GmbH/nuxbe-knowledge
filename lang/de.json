@@ -79,5 +79,8 @@
     "You are not allowed to create knowledge articles.": "Sie dürfen keine Wissensartikel anlegen.",
     "Scans": "Scans",
     "Scan uploaded.": "Scan hochgeladen.",
-    "This text cannot be saved, a part of it is too large.": "Dieser Text lässt sich nicht speichern, ein Teil davon ist zu groß."
+    "This text cannot be saved, a part of it is too large.": "Dieser Text lässt sich nicht speichern, ein Teil davon ist zu groß.",
+    "Show navigation": "Navigation anzeigen",
+    "Remove role": "Rolle entfernen",
+    "Remove user": "Benutzer entfernen"
 }
