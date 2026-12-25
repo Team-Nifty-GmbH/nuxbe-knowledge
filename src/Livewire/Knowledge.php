@@ -740,11 +740,14 @@ class Knowledge extends Component
             return null;
         }
 
+        // Other pages change this language as well, and the text is saved in the one shown here
+        Session::put('selectedLanguageId', $this->languageId);
+
         return resolve_static(KnowledgeArticle::class, 'query')
             ->visibleToUser(Auth::user())
             ->draftsOnlyForEditors(Auth::user(), $this->canManageDrafts)
             ->whereKey($this->articleForm->id)
-            ->first();
+            ->first(['id', 'content']);
     }
 
     protected function startEditing(): void

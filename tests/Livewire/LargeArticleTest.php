@@ -2,7 +2,9 @@
 
 use FluxErp\Models\Language;
 use FluxErp\Models\User;
+use Illuminate\Support\Facades\Session;
 use Livewire\Livewire;
+use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeArticle\UpdateKnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Livewire\Knowledge;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 
@@ -112,4 +114,26 @@ test('the editor gets the full text with its images and can empty it', function 
         ->call('saveArticle');
 
     expect($this->article->fresh()->content)->toBeNull();
+});
+
+test('the editor opens the text in the language shown, not in one chosen on another page', function (): void {
+    $other = Language::factory()->create(['is_default' => false]);
+    ($this->setContent)('<p>Base</p>');
+
+    Session::put('selectedLanguageId', $other->getKey());
+    $this->actingAs($this->user);
+    UpdateKnowledgeArticle::make(['id' => $this->article->getKey(), 'content' => '<p>Translated</p>'])
+        ->validate()
+        ->execute();
+    Session::put('selectedLanguageId', $this->language->getKey());
+
+    $component = Livewire::actingAs($this->user)
+        ->test(Knowledge::class)
+        ->call('selectArticle', $this->article->getKey())
+        ->assertSeeHtml('<p>Base</p>');
+
+    Session::put('selectedLanguageId', $other->getKey());
+
+    $component->call('editArticle')
+        ->assertSet('articleForm.content', '<p>Base</p>');
 });

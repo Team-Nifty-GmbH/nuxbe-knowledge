@@ -10,7 +10,7 @@ class KnowledgeHtml
     protected const string EMBEDDED_IMAGE = '~data:(image/[a-z0-9.+-]++);base64,([a-z0-9+/=]{1000,}+)~i';
 
     /** Images a browser may open on their own. An SVG could run scripts there. */
-    protected const array LINKABLE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp'];
+    protected const array LINKABLE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'];
 
     /**
      * Older articles carry pasted images as base64, up to many megabytes in one attribute.

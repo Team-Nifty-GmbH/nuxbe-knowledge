@@ -54,7 +54,7 @@ Route::middleware(['web', 'auth:web', '2fa.setup'])->group(function (): void {
                 ->visibleToUser($user)
                 ->draftsOnlyForEditors($user, UpdateKnowledgeArticle::canPerformAction(false))
                 ->whereKey($article)
-                ->first()
+                ->first(['id', 'content'])
                 ?->content,
             $hash
         );
