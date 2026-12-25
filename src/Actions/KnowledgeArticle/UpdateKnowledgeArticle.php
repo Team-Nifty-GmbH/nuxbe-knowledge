@@ -54,6 +54,12 @@ class UpdateKnowledgeArticle extends FluxAction
         $visibilityMode = Arr::pull($this->data, 'visibility_mode');
 
         if (filled($this->data['content'] ?? null)) {
+            $this->data['content'] = KnowledgeHtml::embedLinkedImages(
+                $this->data['content'],
+                $article->getKey(),
+                $article->textsWithImages()
+            );
+
             // Nothing back means the filter gave up, and saving that would empty the article
             $this->data['content'] = KnowledgeHtml::sanitize($this->data['content'])
                 ?? throw ValidationException::withMessages([

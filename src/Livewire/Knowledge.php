@@ -123,6 +123,13 @@ class Knowledge extends Component
         }
     }
 
+    public function dehydrate(): void
+    {
+        if ($this->editing && $this->articleForm->id) {
+            $this->articleForm->linkImages();
+        }
+    }
+
     public function render(): View
     {
         return view('nuxbe-knowledge::livewire.knowledge', [
