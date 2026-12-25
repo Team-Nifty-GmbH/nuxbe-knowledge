@@ -68,18 +68,23 @@ test('a pasted image is served to readers of the article only', function (): voi
     $this->actingAs($stranger, 'web')->get($links[0][1])->assertNotFound();
 });
 
-test('an svg stays in the text, on its own address it could run scripts', function (): void {
-    $svg = 'data:image/svg+xml;base64,'.base64_encode('<svg>'.str_repeat(' ', 2000).'</svg>');
-    ($this->setContent)('<img src="'.$svg.'">');
+test('an svg on its own address cannot run scripts', function (): void {
+    ($this->setContent)('<img src="data:image/svg+xml;base64,'.base64_encode('<svg><script>1</script></svg>').'">');
 
-    Livewire::actingAs($this->user)
+    $html = Livewire::actingAs($this->user)
         ->test(Knowledge::class)
         ->call('selectArticle', $this->article->getKey())
-        ->assertSeeHtml($svg);
+        ->assertDontSeeHtml('data:image/svg')
+        ->html();
 
-    $this->actingAs($this->user, 'web')
-        ->get(route('knowledge.embedded-image', ['article' => $this->article->getKey(), 'hash' => hash('xxh128', $svg)]))
-        ->assertNotFound();
+    preg_match('~/knowledge/articles/\d+/images/[a-f0-9]+~', $html, $link);
+
+    $policy = $this->actingAs($this->user, 'web')
+        ->get($link[0])
+        ->assertOk()
+        ->headers->get('Content-Security-Policy');
+
+    expect($policy)->toContain("default-src 'none'")->toContain('sandbox');
 });
 
 test('saving without the text in the page state keeps the text', function (): void {
@@ -97,23 +102,78 @@ test('saving without the text in the page state keeps the text', function (): vo
         ->content->toBe('<p>Kept</p>');
 });
 
-test('the editor gets the full text with its images and can empty it', function (): void {
-    $content = '<p>Text</p><img src="data:image/png;base64,'.base64_encode(str_repeat('x', 3000)).'" />';
+test('the editor gets links instead of embedded images and saving puts the images back', function (): void {
+    // The editor drops images that sit in the text, whatever their size and type
+    $small = 'data:image/svg+xml;base64,'.base64_encode('<svg></svg>');
+    $large = 'data:image/png;base64,'.base64_encode(random_bytes(3000));
+    $content = '<p>Text</p><img src="'.$large.'" /><img src="'.$small.'" />';
     ($this->setContent)($content);
 
     $component = Livewire::actingAs($this->user)
         ->test(Knowledge::class)
-        ->call('editArticle', $this->article->getKey())
-        ->assertSet('articleForm.content', $content)
-        ->call('saveArticle');
+        ->call('editArticle', $this->article->getKey());
 
+    $edited = $component->get('articleForm.content');
+    expect($edited)->not->toContain('data:image')
+        ->and(substr_count($edited, '/images/'))->toBe(2);
+
+    // Saved as it was opened
+    $component->call('saveArticle');
     expect($this->article->fresh()->content)->toBe($content);
+
+    // Changed text, one image removed, and the absolute address a copy and paste leaves behind
+    $component->call('editArticle')
+        ->set('articleForm.content', '<p>New</p>'.str_replace('src="/', 'src="http://localhost/', strstr(strstr($edited, '<img'), '/><img', true)).'/>')
+        ->call('saveArticle');
+    expect($this->article->fresh()->content)->toBe('<p>New</p><img src="'.$large.'" />');
 
     $component->call('editArticle')
         ->set('articleForm.content', null)
         ->call('saveArticle');
-
     expect($this->article->fresh()->content)->toBeNull();
+});
+
+test('restoring a version brings back an image the article has lost', function (): void {
+    $content = '<p>Old</p><img src="data:image/png;base64,'.base64_encode(random_bytes(3000)).'" />';
+    $this->actingAs($this->user);
+    $save = fn (string $text) => UpdateKnowledgeArticle::make(['id' => $this->article->getKey(), 'content' => $text])
+        ->validate()
+        ->execute();
+    $save($content);
+    $version = $this->article->versions()->first();
+    $save('<p>Lost</p>');
+
+    $component = Livewire::test(Knowledge::class)
+        ->call('selectArticle', $this->article->getKey())
+        ->call('restoreVersion', $version->getKey());
+
+    expect($component->get('articleForm.content'))->toContain('/images/')->not->toContain('data:image');
+
+    $component->call('saveArticle');
+    expect($this->article->fresh()->content)->toBe($content);
+});
+
+test('a translation keeps its own images', function (): void {
+    $other = Language::factory()->create(['is_default' => false]);
+    $base = '<p>Base</p>';
+    $translated = '<p>Translated</p><img src="data:image/png;base64,'.base64_encode(random_bytes(3000)).'" />';
+    ($this->setContent)($base);
+
+    Session::put('selectedLanguageId', $other->getKey());
+    $this->actingAs($this->user);
+    UpdateKnowledgeArticle::make(['id' => $this->article->getKey(), 'content' => $translated])->validate()->execute();
+
+    $component = Livewire::test(Knowledge::class)
+        ->set('languageId', $other->getKey())
+        ->call('switchLanguage')
+        ->call('editArticle', $this->article->getKey());
+
+    $component->set('articleForm.content', str_replace('Translated', 'Changed', $component->get('articleForm.content')))
+        ->call('saveArticle');
+
+    expect($this->article->getAttributeTranslation('content', $other->getKey()))
+        ->toBe(str_replace('Translated', 'Changed', $translated))
+        ->and($this->article->fresh()->getRawOriginal('content'))->toBe($base);
 });
 
 test('the editor opens the text in the language shown, not in one chosen on another page', function (): void {

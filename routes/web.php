@@ -49,21 +49,23 @@ Route::middleware(['web', 'auth:web', '2fa.setup'])->group(function (): void {
     Route::get('/knowledge/articles/{article}/images/{hash}', function (int $article, string $hash): Response {
         $user = Auth::user();
 
-        $image = KnowledgeHtml::embeddedImage(
-            resolve_static(KnowledgeArticle::class, 'query')
-                ->visibleToUser($user)
-                ->draftsOnlyForEditors($user, UpdateKnowledgeArticle::canPerformAction(false))
-                ->whereKey($article)
-                ->first(['id', 'content'])
-                ?->content,
-            $hash
-        );
+        $mayEdit = UpdateKnowledgeArticle::canPerformAction(false);
+        $article = resolve_static(KnowledgeArticle::class, 'query')
+            ->visibleToUser($user)
+            ->draftsOnlyForEditors($user, $mayEdit)
+            ->whereKey($article)
+            ->first(['id', 'content']);
+
+        // Restoring a version shows its images in the editor before they are part of the article again
+        $image = $article ? KnowledgeHtml::embeddedImage($article->textsWithImages($mayEdit), $hash) : null;
 
         abort_unless((bool) $image, 404);
 
         return response($image['content'], 200, [
             'Content-Type' => $image['mime_type'],
             'Cache-Control' => 'private, max-age=86400',
+            // An SVG opened on this address must not run scripts
+            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; sandbox",
             'X-Content-Type-Options' => 'nosniff',
         ]);
     })->whereNumber('article')->name('knowledge.embedded-image');

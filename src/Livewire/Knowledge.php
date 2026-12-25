@@ -159,7 +159,7 @@ class Knowledge extends Component
 
         $this->startEditing();
         $this->articleForm->title = $version->title;
-        $this->articleForm->content = $version->content;
+        $this->articleForm->content = KnowledgeHtml::linkImages($version->content, $this->articleForm->id);
         $this->articleForm->change_summary = __('Restored from version :version', ['version' => $version->version_number]);
     }
 
@@ -753,7 +753,7 @@ class Knowledge extends Component
     protected function startEditing(): void
     {
         if ($article = $this->openArticle()) {
-            $this->articleForm->loadContent($article->content);
+            $this->articleForm->loadContent(KnowledgeHtml::linkImages($article->content, $article->getKey()));
         }
 
         $this->editing = true;

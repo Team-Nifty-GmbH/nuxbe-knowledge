@@ -18,6 +18,7 @@ use FluxErp\Traits\Model\HasUuid;
 use FluxErp\Traits\Model\InteractsWithMedia;
 use FluxErp\Traits\Model\SoftDeletes;
 use FluxErp\Traits\Scout\Searchable;
+use Generator;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -126,6 +127,32 @@ class KnowledgeArticle extends FluxModel implements ExcludedFromSearch, HasMedia
     public function versions(): HasMany
     {
         return $this->hasMany(KnowledgeArticleVersion::class)->orderByDesc('version_number');
+    }
+
+    /**
+     * Every stored text an embedded image can sit in, the current ones first.
+     *
+     * @return Generator<int, ?string>
+     */
+    public function textsWithImages(bool $withVersions = true): Generator
+    {
+        yield $this->getRawOriginal('content');
+        yield from $this->translatedContents($this);
+
+        if (! $withVersions) {
+            return;
+        }
+
+        foreach ($this->versions()->pluck('id') as $versionId) {
+            // One at a time, a single text can be many megabytes large
+            $version = $this->versions()->whereKey($versionId)->first(['id', 'content']);
+
+            yield $version?->getRawOriginal('content');
+
+            if ($version) {
+                yield from $this->translatedContents($version);
+            }
+        }
     }
 
     /**
@@ -385,6 +412,18 @@ class KnowledgeArticle extends FluxModel implements ExcludedFromSearch, HasMedia
         }
 
         return false;
+    }
+
+    /**
+     * @return Generator<int, ?string>
+     */
+    protected function translatedContents(KnowledgeArticle|KnowledgeArticleVersion $model): Generator
+    {
+        $translations = $model->attributeTranslations()->where('attribute', 'content');
+
+        foreach ((clone $translations)->pluck('id') as $translationId) {
+            yield (clone $translations)->whereKey($translationId)->value('value');
+        }
     }
 
     protected function translatableAttributes(): array
