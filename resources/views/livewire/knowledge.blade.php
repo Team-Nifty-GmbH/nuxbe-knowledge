@@ -255,6 +255,10 @@
                         @else
                             <p class="text-xs text-gray-500 dark:text-gray-400">{{ __('All users except those with the assigned roles or directly assigned users can see this article.') }}</p>
                         @endif
+
+                        @if ($articleForm->visibility_mode !== 'public' && ! $articleForm->roles && ! $articleForm->users)
+                            <p class="text-xs text-amber-700 dark:text-amber-400">{{ __('Without roles or users of its own, the article follows its categories with the same mode. If there is none, everyone can see it.') }}</p>
+                        @endif
                     </div>
                 </div>
 

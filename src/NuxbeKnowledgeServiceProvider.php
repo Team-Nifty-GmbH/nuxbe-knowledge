@@ -9,10 +9,13 @@ use FluxErp\Models\Category;
 use FluxErp\Models\Role;
 use FluxErp\Models\User;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Mcp\Facades\Mcp;
 use Livewire\Livewire;
+use TeamNiftyGmbH\NuxbeKnowledge\Actions\KnowledgeCategoryVisibility\UpdateKnowledgeCategoryVisibility;
 use TeamNiftyGmbH\NuxbeKnowledge\Console\Commands\BackfillKnowledgeArticleSources;
+use TeamNiftyGmbH\NuxbeKnowledge\Livewire\CategoryVisibility;
 use TeamNiftyGmbH\NuxbeKnowledge\Livewire\Knowledge;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticle;
 use TeamNiftyGmbH\NuxbeKnowledge\Models\KnowledgeArticleVersion;
@@ -38,6 +41,7 @@ class NuxbeKnowledgeServiceProvider extends ServiceProvider
         $this->registerDocs();
         $this->registerEditorButtons();
         $this->registerCategoryRelations();
+        $this->registerCategoryForm();
     }
 
     public function register(): void
@@ -129,6 +133,7 @@ class NuxbeKnowledgeServiceProvider extends ServiceProvider
     protected function registerLivewireComponents(): void
     {
         Livewire::component('nuxbe-knowledge.knowledge', Knowledge::class);
+        Livewire::component('nuxbe-knowledge.category-visibility', CategoryVisibility::class);
     }
 
     protected function registerDocs(): void
@@ -182,6 +187,18 @@ class NuxbeKnowledgeServiceProvider extends ServiceProvider
             return $category->belongsToMany(User::class, 'knowledge_category_user', 'category_id', 'user_id')
                 ->withPivot('permission_level', 'visibility_mode')
                 ->withTimestamps();
+        });
+    }
+
+    /**
+     * The category form of the core has a stack for fields of packages.
+     */
+    protected function registerCategoryForm(): void
+    {
+        View::composer('flux::livewire.settings.categories', function (): void {
+            if (resolve_static(UpdateKnowledgeCategoryVisibility::class, 'canPerformAction', [false])) {
+                View::make('nuxbe-knowledge::partials.category-visibility')->render();
+            }
         });
     }
 }
