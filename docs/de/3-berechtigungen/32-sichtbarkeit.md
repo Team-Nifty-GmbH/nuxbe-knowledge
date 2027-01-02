@@ -25,9 +25,29 @@ Unter dem Kasten steht jeweils ein Satz, der den gewählten Modus noch einmal be
 
 > **Hinweis:** Einen Artikel bearbeiten dürfen Super Admins, der Verfasser und wer hier mit der Berechtigung **Bearbeiten** eingetragen ist. Dazu braucht der Benutzer das allgemeine Recht, Wissensartikel zu ändern. Fehlt es, erscheinen die Schaltflächen trotz Zuweisung nicht. Ein gesperrter Artikel lässt sich von niemandem ändern.
 
-> **Hinweis:** Eine Whitelist ohne eingetragene Rollen und Benutzer schränkt nichts ein, der Artikel ist dann für alle sichtbar.
+> **Hinweis:** Eine Whitelist ohne eingetragene Rollen und Benutzer folgt den Kategorien des Artikels. Hat keine davon eine Whitelist, ist der Artikel für alle sichtbar.
 
 Der Beispielartikel „Urlaubsantrag stellen“ steht auf **Whitelist** mit der Rolle **Verwaltung** und der Berechtigung **Bearbeiten**: Nur die Verwaltung sieht ihn und darf ihn pflegen.
+
+## Artikel und Kategorie
+
+Rollen und Benutzer können Sie auch [an der Kategorie](31-kategorien.md#sichtbarkeit-fur-eine-kategorie-festlegen) festlegen. Für jeden Artikel gilt:
+
+| Artikel | Wer ihn sieht |
+| --- | --- |
+| **Öffentlich** | alle, unabhängig von der Kategorie |
+| **Whitelist** oder **Blacklist** mit eigenen Rollen oder Benutzern | es zählen nur die Einträge am Artikel, die Kategorie spielt keine Rolle |
+| **Whitelist** ohne eigene Einträge | die Rollen und Benutzer seiner Kategorien auf **Whitelist** |
+| **Blacklist** ohne eigene Einträge | alle außer den Rollen und Benutzern seiner Kategorien auf **Blacklist** |
+| **Whitelist** oder **Blacklist** ohne eigene Einträge, keine Kategorie mit demselben Modus | alle |
+
+Steht ein Artikel in mehreren Kategorien, reicht bei **Whitelist** ein Eintrag in einer davon, um ihn zu sehen. Bei **Blacklist** reicht ein Eintrag in einer davon, um ihn zu verbergen. Eine weitere Kategorie ohne Einstellung hebt die Einschränkung nicht auf.
+
+Wechseln Sie am Artikel den Modus, folgt er ab dem Speichern nur noch Kategorien mit dem neuen Modus.
+
+Auch der Verfasser sieht seinen Artikel nicht mehr, wenn Artikel oder Kategorie ihn ausschließen. Super Admins sehen ihn immer.
+
+Die Regeln gelten in der Seitenleiste, in der Suche, bei direkten Links, für Anhänge, Bilder und Versionen und für KI Assistenten, die die Wissensdatenbank durchsuchen.
 
 ## Mandanten
 

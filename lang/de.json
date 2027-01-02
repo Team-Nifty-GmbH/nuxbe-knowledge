@@ -82,5 +82,19 @@
     "This text cannot be saved, a part of it is too large.": "Dieser Text lässt sich nicht speichern, ein Teil davon ist zu groß.",
     "Show navigation": "Navigation anzeigen",
     "Remove role": "Rolle entfernen",
-    "Remove user": "Benutzer entfernen"
+    "Remove user": "Benutzer entfernen",
+    "Visibility of the articles": "Sichtbarkeit der Artikel",
+    "Roles": "Rollen",
+    "Users": "Benutzer",
+    "Public: no restriction by this category": "Öffentlich: keine Einschränkung durch diese Kategorie",
+    "Whitelist: only these roles and users": "Whitelist: nur diese Rollen und Benutzer",
+    "Blacklist: all except these roles and users": "Blacklist: alle außer diesen Rollen und Benutzern",
+    "This category also has whitelist entries, for example from an agent. Changing the setting here removes them.": "Diese Kategorie hat auch Whitelist Einträge, zum Beispiel von einem Agenten. Eine Änderung der Einstellung entfernt sie.",
+    "Choose at least one role or user, otherwise the setting is not saved.": "Wählen Sie mindestens eine Rolle oder einen Benutzer, sonst wird die Einstellung nicht gespeichert.",
+    "Applies only to articles set to Whitelist that have no roles or users of their own. Subcategories are not included.": "Gilt nur für Artikel auf Whitelist, die keine eigenen Rollen oder Benutzer haben. Unterkategorien sind nicht eingeschlossen.",
+    "Applies only to articles set to Blacklist that have no roles or users of their own. Subcategories are not included.": "Gilt nur für Artikel auf Blacklist, die keine eigenen Rollen oder Benutzer haben. Unterkategorien sind nicht eingeschlossen.",
+    "Articles in this category that do not follow this setting: :count.": "Artikel dieser Kategorie, die dieser Einstellung nicht folgen: :count.",
+    "They keep their own visibility, public articles stay visible to everyone.": "Sie behalten ihre eigene Sichtbarkeit, öffentliche Artikel sehen weiterhin alle.",
+    "The visibility of this category was not saved.": "Die Sichtbarkeit dieser Kategorie wurde nicht gespeichert.",
+    "Without roles or users of its own, the article follows its categories with the same mode. If there is none, everyone can see it.": "Ohne eigene Rollen oder Benutzer folgt der Artikel seinen Kategorien mit demselben Modus. Gibt es keine, sehen ihn alle."
 }
