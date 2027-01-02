@@ -116,6 +116,46 @@ test('an untouched form writes nothing', function (): void {
     expect(KnowledgeCategoryUser::query()->count())->toBe(1);
 });
 
+test('a list emptied with the clear button is saved as empty', function (): void {
+    // The clear button of the select sends null
+    foreach (['roles', 'users'] as $list) {
+        Livewire::test(CategoryVisibility::class)
+            ->call('load', $this->category->getKey())
+            ->set('visibilityMode', 'whitelist')
+            ->set('roles', [$this->role->getKey()])
+            ->set('users', [$this->user->getKey()])
+            ->call('save', $this->category->getKey())
+            ->assertReturned(true)
+            ->set($list, null)
+            ->assertOk()
+            ->call('save', $this->category->getKey())
+            ->assertReturned(true);
+
+        expect(KnowledgeCategoryRole::query()->count())->toBe($list === 'roles' ? 0 : 1)
+            ->and(KnowledgeCategoryUser::query()->count())->toBe($list === 'users' ? 0 : 1);
+    }
+});
+
+test('a role picked again for the other mode keeps its edit permission', function (): void {
+    KnowledgeCategoryRole::query()->create([
+        'category_id' => $this->category->getKey(),
+        'role_id' => $this->role->getKey(),
+        'visibility_mode' => 'whitelist',
+        'permission_level' => 'edit',
+    ]);
+
+    Livewire::test(CategoryVisibility::class)
+        ->call('load', $this->category->getKey())
+        ->set('visibilityMode', 'blacklist')
+        ->assertViewHas('losesEdit', true)
+        ->set('roles', [$this->role->getKey()])
+        ->assertViewHas('losesEdit', false)
+        ->call('save', $this->category->getKey())
+        ->assertReturned(true);
+
+    expect(KnowledgeCategoryRole::query()->sole()->permission_level)->toBe('edit');
+});
+
 test('a list without entries is refused and said so', function (): void {
     Livewire::test(CategoryVisibility::class)
         ->call('load', $this->category->getKey())

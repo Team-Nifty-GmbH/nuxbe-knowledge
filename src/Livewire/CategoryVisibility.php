@@ -48,9 +48,10 @@ class CategoryVisibility extends Component
     #[Locked]
     public array $stored = [];
 
-    public array $roles = [];
+    /** Null when emptied with the clear button of the select, as is $users */
+    public ?array $roles = [];
 
-    public array $users = [];
+    public ?array $users = [];
 
     public string $visibilityMode = 'public';
 
@@ -61,17 +62,19 @@ class CategoryVisibility extends Component
 
     public function render(): View
     {
+        [, $roles, $users] = $this->choice();
         $entries = collect($this->entries);
         $hasChanged = $this->choice() !== $this->stored;
-        $lost = $entries->when(! $hasChanged, fn (Collection $entries) => $entries->take(0))
-            ->reject(fn (array $entry): bool => $entry['mode'] === $this->visibilityMode
-                && in_array($entry['id'], $entry['type'] === 'user' ? $this->users : $this->roles));
+        $isChosen = fn (array $entry): bool => in_array($entry['id'], $entry['type'] === 'user' ? $users : $roles);
+        $changing = $hasChanged ? $entries : collect();
         $opening = array_diff_key($this->following, [$this->visibilityMode => true]);
 
         return view('nuxbe-knowledge::livewire.category-visibility', [
             'hasOtherEntries' => $entries->pluck('mode')->unique()->count() > 1,
-            'losesEdit' => $lost->contains('level', 'edit'),
-            'losesUsers' => $lost->contains('type', 'user'),
+            'losesEdit' => $changing->reject($isChosen)->contains('level', 'edit'),
+            'losesUsers' => $changing
+                ->reject(fn (array $entry): bool => $entry['mode'] === $this->visibilityMode && $isChosen($entry))
+                ->contains('type', 'user'),
             'opening' => $hasChanged && $opening ? array_sum($opening) : null,
         ]);
     }
@@ -136,12 +139,14 @@ class CategoryVisibility extends Component
             return true;
         }
 
+        [$mode, $roles, $users] = $this->choice();
+
         try {
             UpdateKnowledgeCategoryVisibility::make([
                 'category_id' => $categoryId,
-                'visibility_mode' => $this->visibilityMode,
-                'roles' => $this->roles,
-                'users' => $this->users,
+                'visibility_mode' => $mode,
+                'roles' => $roles,
+                'users' => $users,
             ])
                 ->checkPermission()
                 ->validate()
@@ -170,7 +175,7 @@ class CategoryVisibility extends Component
      */
     protected function choice(): array
     {
-        return [$this->visibilityMode, $this->roles, $this->users];
+        return [$this->visibilityMode, $this->roles ?? [], $this->users ?? []];
     }
 
     /**
