@@ -94,7 +94,11 @@
     "Applies only to articles set to Whitelist that have no roles or users of their own. Subcategories are not included.": "Gilt nur für Artikel auf Whitelist, die keine eigenen Rollen oder Benutzer haben. Unterkategorien sind nicht eingeschlossen.",
     "Applies only to articles set to Blacklist that have no roles or users of their own. Subcategories are not included.": "Gilt nur für Artikel auf Blacklist, die keine eigenen Rollen oder Benutzer haben. Unterkategorien sind nicht eingeschlossen.",
     "Articles in this category that do not follow this setting: :count.": "Artikel dieser Kategorie, die dieser Einstellung nicht folgen: :count.",
-    "They keep their own visibility, public articles stay visible to everyone.": "Sie behalten ihre eigene Sichtbarkeit, öffentliche Artikel sehen weiterhin alle.",
+    "This category does not restrict them, public articles are visible to everyone.": "Diese Kategorie schränkt sie nicht ein, öffentliche Artikel sehen alle.",
+    "Articles that follow the current setting become visible to everyone. Of those you can see: :count.": "Artikel, die der bisherigen Einstellung folgen, werden für alle sichtbar. Davon sehen Sie selbst: :count.",
+    "Saving removes existing user entries. An agent whose entry is removed loses this category.": "Beim Speichern werden vorhandene Benutzereinträge entfernt. Ein Agent, dessen Eintrag wegfällt, verliert diese Kategorie.",
+    "Saving also removes the permission to edit articles of this category from roles or users.": "Beim Speichern verlieren Rollen oder Benutzer außerdem die Berechtigung, Artikel dieser Kategorie zu bearbeiten.",
+    "New articles start as Public.": "Neue Artikel stehen zunächst auf Öffentlich.",
     "The visibility of this category was not saved.": "Die Sichtbarkeit dieser Kategorie wurde nicht gespeichert.",
     "Without roles or users of its own, the article follows its categories with the same mode. If there is none, everyone can see it.": "Ohne eigene Rollen oder Benutzer folgt der Artikel seinen Kategorien mit demselben Modus. Gibt es keine, sehen ihn alle."
 }

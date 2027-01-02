@@ -41,8 +41,8 @@ Also good to know:
 
 - **Subcategories** do not take over the setting. Set it there separately.
 - **The name of the category** stays visible to everyone in the sidebar, only the articles are missing.
-- **Agents** that are given a category in their settings are listed here as users on the whitelist. If you remove such an entry or change the mode, the agent loses the assignment.
-- **Changing the mode**: articles that followed the previous setting do not follow the new one. Without another category that has their mode, everyone sees them.
+- **Agents** that are given a category in their settings are listed here as users on the whitelist. If you remove such an entry or change the mode, the agent loses the assignment. The box warns you before existing user entries or edit permissions get lost.
+- **Changing the mode**: you choose roles and users again for the new mode, the previous choice is cleared. Articles that followed the previous setting do not follow the new one. Without another category that has their mode, everyone sees them. Before you save, the box says how many these are, as far as you can see the articles yourself.
 - **Deleted roles and users** drop out of the list. If it was the last entry, the category no longer restricts anything.
 
 ## Renaming or translating a category

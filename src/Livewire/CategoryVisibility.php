@@ -5,6 +5,8 @@ namespace TeamNiftyGmbH\NuxbeKnowledge\Livewire;
 use FluxErp\Models\Category;
 use FluxErp\Traits\Livewire\Actions;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -26,8 +28,13 @@ class CategoryVisibility extends Component
     #[Locked]
     public ?int $categoryId = null;
 
+    /** @var array<int, array{type: string, id: int, mode: string, level: string}> What is stored for the category */
     #[Locked]
-    public bool $hasOtherEntries = false;
+    public array $entries = [];
+
+    /** @var array<string, int> Articles that become visible to everyone once their mode has no entries here */
+    #[Locked]
+    public array $following = [];
 
     /** Counts up with every category loaded, so the selects start over with its entries. */
     #[Locked]
@@ -54,7 +61,30 @@ class CategoryVisibility extends Component
 
     public function render(): View
     {
-        return view('nuxbe-knowledge::livewire.category-visibility');
+        $entries = collect($this->entries);
+        $hasChanged = $this->choice() !== $this->stored;
+        $lost = $entries->when(! $hasChanged, fn (Collection $entries) => $entries->take(0))
+            ->reject(fn (array $entry): bool => $entry['mode'] === $this->visibilityMode
+                && in_array($entry['id'], $entry['type'] === 'user' ? $this->users : $this->roles));
+        $opening = array_diff_key($this->following, [$this->visibilityMode => true]);
+
+        return view('nuxbe-knowledge::livewire.category-visibility', [
+            'hasOtherEntries' => $entries->pluck('mode')->unique()->count() > 1,
+            'losesEdit' => $lost->contains('level', 'edit'),
+            'losesUsers' => $lost->contains('type', 'user'),
+            'opening' => $hasChanged && $opening ? array_sum($opening) : null,
+        ]);
+    }
+
+    /**
+     * A list for one mode means the opposite in the other, so it is never carried over.
+     */
+    public function updatedVisibilityMode(): void
+    {
+        [$mode, $roles, $users] = $this->stored;
+
+        $this->roles = $this->visibilityMode === $mode ? $roles : [];
+        $this->users = $this->visibilityMode === $mode ? $users : [];
     }
 
     public function load(?int $categoryId): void
@@ -73,10 +103,10 @@ class CategoryVisibility extends Component
         if ($category) {
             $roles = $category->knowledgeRoles()->get();
             $users = $category->knowledgeUsers()->get();
-            $modes = $roles->concat($users)->pluck('pivot.visibility_mode')->unique();
+            $this->entries = [...$this->entriesOf('role', $roles), ...$this->entriesOf('user', $users)];
+            $modes = collect($this->entries)->pluck('mode')->unique();
 
             $this->categoryId = $category->getKey();
-            $this->hasOtherEntries = $modes->count() > 1;
             // An agent adds itself as whitelist, so next to a blacklist the blacklist is what a person chose
             $this->visibilityMode = $modes->contains('blacklist') ? 'blacklist' : $modes->first() ?? 'public';
             $this->roles = $roles->where('pivot.visibility_mode', $this->visibilityMode)->modelKeys();
@@ -85,6 +115,9 @@ class CategoryVisibility extends Component
                 'whitelist' => $this->countNotFollowing('whitelist'),
                 'blacklist' => $this->countNotFollowing('blacklist'),
             ];
+            $this->following = $modes
+                ->mapWithKeys(fn (string $mode): array => [$mode => $this->countOpening($mode)])
+                ->all();
         }
 
         $this->stored = $this->choice();
@@ -118,9 +151,9 @@ class CategoryVisibility extends Component
             $this->toast()
                 ->error(
                     __('The visibility of this category was not saved.'),
-                    $this->roles || $this->users
-                        ? $e->getMessage()
-                        : __('Choose at least one role or user, otherwise the setting is not saved.')
+                    $e instanceof ValidationException && array_keys($e->errors()) === ['users']
+                        ? __('Choose at least one role or user, otherwise the setting is not saved.')
+                        : $e->getMessage()
                 )
                 ->send();
 
@@ -143,18 +176,55 @@ class CategoryVisibility extends Component
     /**
      * Only articles the user may see, so the number tells nothing about hidden ones.
      */
-    protected function countNotFollowing(string $mode): int
+    protected function articles(): Builder
     {
         $user = Auth::user();
 
         return resolve_static(KnowledgeArticle::class, 'query')
             ->visibleToUser($user)
             ->draftsOnlyForEditors($user, resolve_static(UpdateKnowledgeArticle::class, 'canPerformAction', [false]))
-            ->whereHas('categories', fn (Builder $query) => $query->whereKey($this->categoryId))
+            ->whereHas('categories', fn (Builder $query) => $query->whereKey($this->categoryId));
+    }
+
+    protected function countNotFollowing(string $mode): int
+    {
+        return $this->articles()
             ->where(fn (Builder $query) => $query
                 ->where('visibility_mode', '!=', $mode)
                 ->orWhereHas('roles')
                 ->orWhereHas('users'))
             ->count();
+    }
+
+    /**
+     * Articles that follow this category and no other one with the same mode.
+     */
+    protected function countOpening(string $mode): int
+    {
+        return $this->articles()
+            ->where('visibility_mode', $mode)
+            ->whereDoesntHave('roles')
+            ->whereDoesntHave('users')
+            ->whereDoesntHave('categories', fn (Builder $query) => $query
+                ->whereKeyNot($this->categoryId)
+                ->where(fn (Builder $query) => $query
+                    ->whereHas('knowledgeRoles', fn (Builder $query) => $query->where('visibility_mode', $mode))
+                    ->orWhereHas('knowledgeUsers', fn (Builder $query) => $query->where('visibility_mode', $mode))))
+            ->count();
+    }
+
+    /**
+     * @return array<int, array{type: string, id: int, mode: string, level: string}>
+     */
+    protected function entriesOf(string $type, Collection $models): array
+    {
+        return $models
+            ->map(fn (Model $model): array => [
+                'type' => $type,
+                'id' => $model->getKey(),
+                'mode' => $model->pivot->visibility_mode,
+                'level' => $model->pivot->permission_level,
+            ])
+            ->all();
     }
 }

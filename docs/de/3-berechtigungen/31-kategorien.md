@@ -41,8 +41,8 @@ Was Sie außerdem wissen sollten:
 
 - **Unterkategorien** übernehmen die Einstellung nicht. Legen Sie sie dort eigens fest.
 - **Der Name der Kategorie** bleibt für alle in der Seitenleiste sichtbar, nur die Artikel fehlen.
-- **Agenten**, denen Sie in ihren Einstellungen eine Kategorie zuweisen, stehen hier als Benutzer auf der Whitelist. Entfernen Sie einen solchen Eintrag oder wechseln Sie den Modus, verliert der Agent die Zuweisung.
-- **Wechsel des Modus**: Artikel, die der bisherigen Einstellung gefolgt sind, folgen der neuen nicht. Ohne eine andere Kategorie mit ihrem Modus sehen sie dann alle.
+- **Agenten**, denen Sie in ihren Einstellungen eine Kategorie zuweisen, stehen hier als Benutzer auf der Whitelist. Entfernen Sie einen solchen Eintrag oder wechseln Sie den Modus, verliert der Agent die Zuweisung. Der Kasten warnt, bevor vorhandene Benutzereinträge oder Berechtigungen zum Bearbeiten verloren gehen.
+- **Wechsel des Modus**: Rollen und Benutzer wählen Sie für den neuen Modus neu aus, die bisherige Auswahl wird geleert. Artikel, die der bisherigen Einstellung gefolgt sind, folgen der neuen nicht. Ohne eine andere Kategorie mit ihrem Modus sehen sie dann alle. Der Kasten nennt vor dem Speichern, wie viele es sind, soweit Sie die Artikel selbst sehen.
 - **Gelöschte Rollen und Benutzer** fallen aus der Liste. War es der letzte Eintrag, schränkt die Kategorie nichts mehr ein.
 
 ## Kategorie umbenennen oder übersetzen
